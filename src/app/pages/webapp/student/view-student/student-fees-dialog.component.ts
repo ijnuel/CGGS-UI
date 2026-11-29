@@ -376,7 +376,14 @@ export class StudentFeesDialogComponent implements OnInit, OnDestroy {
   }
 
   private paymentPayload(form: FormGroup) {
-    return { ...form.value, paymentDate: this.toDateStr(form.value.paymentDate) };
+    const { transactionId, narration, ...rest } = form.value;
+    // The API names these reference and description; sent under the form's names they were dropped
+    return {
+      ...rest,
+      paymentDate: this.toDateStr(form.value.paymentDate),
+      reference: transactionId?.trim() || null,
+      description: narration?.trim() || null,
+    };
   }
 
   private buildForm(max: number): FormGroup {
