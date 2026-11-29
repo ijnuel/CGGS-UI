@@ -16,6 +16,8 @@
   <app-table
     bulkDeleteEntity="Application"
     bulkDeleteLabel="applications"
+    [bulkActions]="applicationBulkActions"
+    (bulkAction)="onBulkAction($event)"
     [tableData]="(applicationList$ | async)?.data ?? []"
     [tableHeaderData]="tableHeaderData"
     [isLoading]="(loading$ | async) ?? false"

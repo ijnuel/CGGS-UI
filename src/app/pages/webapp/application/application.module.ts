@@ -12,6 +12,7 @@ import { ApplicationComponent } from './application.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateApplicationComponent } from './create-update-application/create-update-application.component';
 import { provideNativeDateAdapter } from '@angular/material/core';
+import { ApplicationBulkDialogComponent } from './enrol-applications-dialog.component';
 import { ViewApplicationComponent } from './view-application/view-application.component';
 
 const routes: Routes = [
@@ -37,7 +38,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-    declarations: [ApplicationComponent, CreateUpdateApplicationComponent, ViewApplicationComponent],
+    declarations: [ApplicationComponent, CreateUpdateApplicationComponent, ViewApplicationComponent, ApplicationBulkDialogComponent],
     imports: [
         CommonModule,
         SharedModule,

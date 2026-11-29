@@ -10,6 +10,7 @@ import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confir
 import { NotificationTypeEnums, ToastNotificationService } from '../../../../services/toast-notification.service';
 import { asUtc } from '../../../../shared/support-sign-in/support-sign-in.component';
 import { environment } from '../../../../../environments/environment';
+import { downloadBlob } from '../../../../services/helper.service';
 
 interface ClassPublicationInterface {
   classId: string;
@@ -35,6 +36,8 @@ export class PublishResultsComponent implements OnInit, OnDestroy {
   picked = new Set<string>();
   loading = false;
   saving = false;
+  downloading = false;
+  hideOverallPosition = false;
   search = '';
 
   getTermLabel = (ts: SchoolTermSessionListInterface): string =>
@@ -101,6 +104,28 @@ export class PublishResultsComponent implements OnInit, OnDestroy {
   toggleAllShown(): void {
     if (this.allShownPicked) this.shown.forEach((c) => this.picked.delete(c.classId));
     else this.shown.forEach((c) => this.picked.add(c.classId));
+  }
+
+  // Report cards for the selected classes (at most 15 per download), zipped
+  downloadReportCards(): void {
+    const classIds = this.classes.filter((c) => this.picked.has(c.classId)).map((c) => c.classId);
+    if (classIds.length > 15) {
+      this.toast.openToast('Choose at most 15 classes per download', NotificationTypeEnums.WARNING);
+      return;
+    }
+    this.downloading = true;
+    this.toast.openToast('Preparing report cards… this can take a while for several classes', NotificationTypeEnums.INFO);
+    this.http.post(`${environment.baseUrl}/Result/DownloadClassResults`,
+      { schoolTermSessionId: this.termControl.value, classIds, hideOverallPosition: this.hideOverallPosition },
+      { responseType: 'blob', withCredentials: true },
+    ).subscribe({
+      next: (blob) => {
+        this.downloading = false;
+        const term = this.termSessions.find((t) => t.id === this.termControl.value);
+        downloadBlob(blob, `Report cards - ${term ? this.getTermLabel(term) : 'term'}`.replace(/[\\/:*?"<>|]/g, '-') + '.zip');
+      },
+      error: () => (this.downloading = false),
+    });
   }
 
   // Picked classes whose state the action would change

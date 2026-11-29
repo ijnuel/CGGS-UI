@@ -1,4 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
+import { ApplicationBulkDialogComponent } from './enrol-applications-dialog.component';
+import { TableBulkActionInterface } from '../../../types/table';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -53,6 +55,19 @@ export class ApplicationComponent implements OnDestroy {
   onQueryChange(query: PageQueryInterface) {
     this.lastQuery = query;
     this.applicationFacade.getApplicationList(query);
+  }
+
+  readonly applicationBulkActions: TableBulkActionInterface[] = [
+    { key: 'Approve', label: 'Approve', icon: 'check_circle' },
+    { key: 'Reject', label: 'Reject', icon: 'block' },
+    { key: 'Enroll', label: 'Enrol into class', icon: 'school' },
+  ];
+
+  onBulkAction(event: { key: string; rows: any[] }) {
+    this.dialog.open(ApplicationBulkDialogComponent, {
+      width: '520px',
+      data: { action: event.key, applicationIds: event.rows.map((r) => r.id) },
+    }).afterClosed().subscribe((changed) => { if (changed) this.onRefresh(); });
   }
 
   onRefresh() {

@@ -6,6 +6,14 @@
         <mat-icon>refresh</mat-icon>
         <span>Refresh</span>
       </button>
+      <button mat-raised-button routerLink="teachers" class="flex items-center">
+        <mat-icon>co_present</mat-icon>
+        <span>Subject Teachers</span>
+      </button>
+      <button mat-raised-button (click)="openAddToClasses()" class="flex items-center">
+        <mat-icon>library_add</mat-icon>
+        <span>Add to Classes</span>
+      </button>
       <button mat-raised-button color="accent" routerLink="create" class="flex items-center">
         <mat-icon>add</mat-icon>
         <span>Create New</span>
