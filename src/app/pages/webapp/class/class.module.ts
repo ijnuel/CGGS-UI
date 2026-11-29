@@ -14,6 +14,7 @@ import { CreateUpdateClassComponent } from './create-update-class/create-update-
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewClassComponent } from './view-class/view-class.component';
 import { ClassFeesComponent } from './view-class/class-fees.component';
+import { ClassReceiptsDialogComponent, ClassRemindersDialogComponent, ClassWaiveDialogComponent } from './view-class/class-fees-dialogs.component';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 const routes: Routes = [
@@ -39,7 +40,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-    declarations: [ClassComponent, CreateUpdateClassComponent, ViewClassComponent, ClassFeesComponent],
+    declarations: [ClassComponent, CreateUpdateClassComponent, ViewClassComponent, ClassFeesComponent, ClassReceiptsDialogComponent, ClassRemindersDialogComponent, ClassWaiveDialogComponent],
     imports: [
         CommonModule,
         SharedModule,

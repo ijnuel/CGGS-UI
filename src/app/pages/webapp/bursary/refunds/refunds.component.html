@@ -32,9 +32,42 @@
     <p class="text-sm">Refund requests will appear here when submitted.</p>
   </div>
 
+  <!-- Several pending refunds at once -->
+  <div *ngIf="!loading && pending.length > 1" class="mb-4 p-3 rounded-lg border border-indigo-200 bg-indigo-50 flex items-center gap-3 flex-wrap">
+    <mat-checkbox [checked]="allPendingPicked" [indeterminate]="picked.size > 0 && !allPendingPicked" (change)="toggleAllPending()">
+      Select all pending ({{ pending.length }})
+    </mat-checkbox>
+    <ng-container *ngIf="picked.size > 0">
+      <span class="text-sm text-indigo-800">{{ picked.size }} selected · ₦{{ pickedTotal | number:'1.2-2' }}</span>
+      <button mat-flat-button color="primary" (click)="processSelected()" [disabled]="bulkBusy">
+        <mat-icon>payment</mat-icon> Process selected
+      </button>
+      <mat-form-field appearance="outline" class="w-64" style="margin-bottom:-1.25em">
+        <mat-label>Rejection reason</mat-label>
+        <input matInput [(ngModel)]="bulkRejectNotes" placeholder="Applies to all selected" />
+      </mat-form-field>
+      <button mat-stroked-button color="warn" (click)="rejectSelected()" [disabled]="bulkBusy">
+        <mat-icon>cancel</mat-icon> Reject selected
+      </button>
+    </ng-container>
+  </div>
+
+  <div *ngIf="bulkResults" class="mb-4 p-3 rounded-lg border text-sm" [ngClass]="bulkProblems.length ? 'border-amber-200 bg-amber-50' : 'border-green-200 bg-green-50'">
+    <div class="flex items-start gap-2">
+      <div class="flex-1">
+        <p class="font-medium">{{ bulkSummary }}</p>
+        <ul *ngIf="bulkProblems.length" class="list-disc list-inside text-amber-800 mt-1">
+          <li *ngFor="let r of bulkProblems">{{ r.payerName || 'Refund' }} (₦{{ r.amount | number:'1.2-2' }}): {{ r.status }}{{ r.message ? ' — ' + r.message : '' }}</li>
+        </ul>
+      </div>
+      <button class="text-gray-400 hover:text-gray-600" (click)="bulkResults = null"><mat-icon style="font-size:16px">close</mat-icon></button>
+    </div>
+  </div>
+
   <div *ngIf="!loading && refunds.length > 0" class="space-y-4">
     <div *ngFor="let r of refunds" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
       <div class="p-4 flex flex-col lg:flex-row lg:items-start gap-4">
+        <mat-checkbox *ngIf="r.status === 0" [checked]="picked.has(r.id)" (change)="toggle(r.id)" [attr.aria-label]="'Select refund for ' + (r.payerName || '')"></mat-checkbox>
         <div class="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
           <div>
             <p class="text-gray-400 text-xs uppercase tracking-wide">Transaction Ref</p>
