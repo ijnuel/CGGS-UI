@@ -18,10 +18,38 @@
     </button>
   </div>
 
+  <!-- Selection bar -->
+  <div *ngIf="selectable && selected.size > 0" class="selection-bar">
+    <span class="selection-count">{{ selected.size }} selected</span>
+    <button mat-stroked-button class="selection-delete" (click)="deleteSelected()" [disabled]="isBulkDeleting">
+      <mat-icon>delete</mat-icon>
+      {{ isBulkDeleting ? 'Deleting…' : 'Delete selected' }}
+    </button>
+    <button mat-button (click)="clearSelection()" [disabled]="isBulkDeleting">Clear</button>
+  </div>
+
   <!-- Table -->
   <div class="table-card" [formGroup]="filterForm">
     <div class="table-scroll">
       <table mat-table [dataSource]="dataSource" class="w-full">
+
+        <!-- Selection column -->
+        <ng-container matColumnDef="select">
+          <th mat-header-cell *matHeaderCellDef class="select-cell">
+            <mat-checkbox [checked]="allPageSelected" [indeterminate]="somePageSelected"
+                          [disabled]="pageRows.length === 0" (change)="toggleAllPage()"
+                          aria-label="Select all rows on this page"></mat-checkbox>
+          </th>
+          <td mat-cell *matCellDef="let row" class="select-cell" (click)="$event.stopPropagation()">
+            <mat-checkbox [checked]="isSelected(row)" (change)="toggleRow(row)" aria-label="Select row"></mat-checkbox>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="skeleton_select">
+          <td mat-cell *matCellDef="let row"></td>
+        </ng-container>
+        <ng-container matColumnDef="filter_select">
+          <th mat-header-cell *matHeaderCellDef class="filter-cell"></th>
+        </ng-container>
 
         <!-- Dynamic data columns -->
         <ng-container *ngFor="let header of tableHeaderData" [matColumnDef]="header.key">

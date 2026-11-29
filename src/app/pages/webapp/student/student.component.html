@@ -10,6 +10,8 @@
   </div>
 
   <app-table
+    bulkDeleteEntity="Student"
+    bulkDeleteLabel="students"
     [tableData]="(studentList$ | async)?.data ?? []"
     [tableHeaderData]="tableHeaderData"
     [isLoading]="(loading$ | async) ?? false"

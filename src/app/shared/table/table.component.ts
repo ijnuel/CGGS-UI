@@ -6,7 +6,10 @@ import {
   OnInit,
   OnChanges,
   OnDestroy,
+  SimpleChanges,
 } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { MatTableDataSource } from '@angular/material/table';
 import { TableHeaderInterface, TableActionInterface } from '../../types/table';
 import { PageQueryInterface, QueryInterface, GenericResponseInterface } from '../../types';
@@ -53,6 +56,16 @@ export class TableComponent implements OnInit, OnChanges, OnDestroy {
   @Input() customActions: TableActionInterface[] = [];
   @Output() customAction = new EventEmitter<{ key: string; row: any }>();
 
+  // Multi-select delete: set bulkDeleteEntity to the API controller name (e.g. 'Subject') to show row
+  // checkboxes and "Delete selected", which calls <entity>/DeleteMany and then reloads the current page
+  @Input() bulkDeleteEntity = '';
+  // Plural label used in the confirmation, e.g. 'subjects'
+  @Input() bulkDeleteLabel = 'records';
+  @Input() rowKey = 'id';
+  @Output() bulkDeleted = new EventEmitter<string[]>();
+  selected = new Map<string, any>();
+  isBulkDeleting = false;
+
   filterForm: FormGroup;
   searchForm: FormGroup;
   displayedColumns: string[] = [];
@@ -80,7 +93,8 @@ export class TableComponent implements OnInit, OnChanges, OnDestroy {
     private fb: FormBuilder,
     private router: Router,
     private route: ActivatedRoute,
-    private http: HttpClient
+    private http: HttpClient,
+    private dialog: MatDialog,
   ) {
     this.filterForm = this.fb.group({});
     this.searchForm = this.fb.group({ search: [''] });
@@ -95,10 +109,87 @@ export class TableComponent implements OnInit, OnChanges, OnDestroy {
     setTimeout(() => this.updateUrlAndEmit(), 0);
   }
 
-  ngOnChanges() {
+  ngOnChanges(changes: SimpleChanges) {
     if (this.initialized) {
       this.dataSource.data = this.isLoading ? this.skeletonRows : (this.tableData || []);
     }
+    // A new page of data (or a reload) starts with nothing selected
+    if (changes['tableData']) this.selected.clear();
+  }
+
+  get selectable(): boolean {
+    return !!this.bulkDeleteEntity;
+  }
+
+  private keyOf(row: any): string {
+    return String(row?.[this.rowKey]);
+  }
+
+  isSelected(row: any): boolean {
+    return this.selected.has(this.keyOf(row));
+  }
+
+  toggleRow(row: any): void {
+    const key = this.keyOf(row);
+    if (this.selected.has(key)) this.selected.delete(key);
+    else this.selected.set(key, row);
+  }
+
+  get pageRows(): any[] {
+    return this.isLoading ? [] : (this.tableData || []);
+  }
+
+  get allPageSelected(): boolean {
+    return this.pageRows.length > 0 && this.pageRows.every((r) => this.isSelected(r));
+  }
+
+  get somePageSelected(): boolean {
+    return this.selected.size > 0 && !this.allPageSelected;
+  }
+
+  toggleAllPage(): void {
+    if (this.allPageSelected) this.pageRows.forEach((r) => this.selected.delete(this.keyOf(r)));
+    else this.pageRows.forEach((r) => this.selected.set(this.keyOf(r), r));
+  }
+
+  clearSelection(): void {
+    this.selected.clear();
+  }
+
+  deleteSelected(): void {
+    const ids = [...this.selected.keys()];
+    if (!ids.length || this.isBulkDeleting) return;
+    const count = ids.length;
+    this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data: {
+        title: `Delete ${count} ${this.bulkDeleteLabel}`,
+        message: `Are you sure you want to delete the ${count} selected ${this.bulkDeleteLabel}? This cannot be undone from this page.`,
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+      },
+    }).afterClosed().subscribe((ok) => {
+      if (!ok) return;
+      this.isBulkDeleting = true;
+      this.http
+        .post<GenericResponseInterface<number>>(`${environment.baseUrl}/${this.bulkDeleteEntity}/DeleteMany`, ids, { withCredentials: true })
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: () => {
+            this.isBulkDeleting = false;
+            this.selected.clear();
+            this.bulkDeleted.emit(ids);
+            this.reload();
+          },
+          error: () => (this.isBulkDeleting = false),
+        });
+    });
+  }
+
+  // Re-emits the current query so the parent fetches the page again
+  reload(): void {
+    this.lastEmittedParams = '';
+    this.updateUrlAndEmit();
   }
 
   private readFromUrl() {
@@ -118,6 +209,7 @@ export class TableComponent implements OnInit, OnChanges, OnDestroy {
   private initializeTable() {
     this.displayedColumns = this.tableHeaderData.map((h) => h.key);
     if (this.showActionColumn) this.displayedColumns.push('actions');
+    if (this.selectable) this.displayedColumns.unshift('select');
     this.filterColumns = this.displayedColumns.map((col) => 'filter_' + col);
     this.skeletonColumns = this.displayedColumns.map((col) => 'skeleton_' + col);
     this.dataSource.data = this.isLoading ? this.skeletonRows : (this.tableData || []);

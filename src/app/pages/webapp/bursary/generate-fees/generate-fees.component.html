@@ -5,51 +5,98 @@
     </button>
     <div>
       <h3 class="text-xl font-bold" style="color: var(--app-primary)">Generate Fees</h3>
-      <p class="text-sm text-gray-500">Generate fees for all students in a class for a given term/session</p>
+      <p class="text-sm text-gray-500">Generate a term's fees for every student in one, several or all classes</p>
     </div>
   </div>
 
   <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
     <h5 class="text-base font-medium text-gray-700 mb-4 flex items-center gap-2">
       <mat-icon class="text-teal-400">receipt_long</mat-icon>
-      Select Term &amp; Class
+      Select Term &amp; Classes
     </h5>
     <form [formGroup]="form">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
-        <div>
-          <app-searchable-mat-select
-            label="Term / Session"
-            [options]="allTermSessions"
-            [labelFn]="getTermLabel"
-            valueKey="id"
-            formInputClass="form-input w-full"
-            [formControl]="form.controls.schoolTermSessionId"
-          ></app-searchable-mat-select>
-          <mat-error *ngIf="form.controls.schoolTermSessionId.touched && form.controls.schoolTermSessionId.invalid" class="text-xs">
-            {{ getErrorMessage('schoolTermSessionId') }}
-          </mat-error>
-        </div>
-        <div>
-          <app-searchable-mat-select
-            label="Class"
-            [options]="allClasses"
-            [labelFn]="getClassLabelFn"
-            valueKey="id"
-            formInputClass="form-input w-full"
-            [formControl]="form.controls.classId"
-          ></app-searchable-mat-select>
-          <mat-error *ngIf="form.controls.classId.touched && form.controls.classId.invalid" class="text-xs">
-            {{ getErrorMessage('classId') }}
-          </mat-error>
-        </div>
+      <div class="max-w-md">
+        <app-searchable-mat-select
+          label="Term / Session"
+          [options]="allTermSessions"
+          [labelFn]="getTermLabel"
+          valueKey="id"
+          formInputClass="form-input w-full"
+          [formControl]="form.controls.schoolTermSessionId"
+        ></app-searchable-mat-select>
+        <mat-error *ngIf="form.controls.schoolTermSessionId.touched && form.controls.schoolTermSessionId.invalid" class="text-xs">
+          {{ getErrorMessage('schoolTermSessionId') }}
+        </mat-error>
       </div>
     </form>
+
+    <mat-checkbox class="mt-2 block" [(ngModel)]="allWithStudents">
+      All classes with students this session
+    </mat-checkbox>
+    <p class="text-xs text-gray-500 ml-10 mb-3">Classes without a fee setup for the term are skipped, so their existing fees are left alone.</p>
+
+    <div *ngIf="!allWithStudents" class="max-w-xl">
+      <div class="flex items-center gap-3 flex-wrap">
+        <mat-form-field class="flex-1 min-w-[220px]">
+          <mat-label>Search classes</mat-label>
+          <input matInput [(ngModel)]="classSearch" />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+        <span class="text-sm text-gray-500">{{ pickedClassIds.size }} selected</span>
+      </div>
+      <div class="border border-gray-200 rounded-lg max-h-72 overflow-y-auto">
+        <label class="flex items-center gap-3 px-3 py-2 border-b border-gray-200 bg-gray-50 cursor-pointer">
+          <mat-checkbox [checked]="allShownPicked" [indeterminate]="pickedClassIds.size > 0 && !allShownPicked"
+                        [disabled]="filteredClasses.length === 0" (change)="toggleAllShown()" (click)="$event.stopPropagation()"></mat-checkbox>
+          <span class="text-sm font-medium text-gray-700">Select all shown ({{ filteredClasses.length }})</span>
+        </label>
+        <label *ngFor="let c of filteredClasses" class="flex items-center gap-3 px-3 py-2 border-b border-gray-100 last:border-b-0 cursor-pointer hover:bg-gray-50">
+          <mat-checkbox [checked]="pickedClassIds.has(c.id)" (change)="toggleClass(c.id)" (click)="$event.stopPropagation()"></mat-checkbox>
+          <span class="text-sm text-gray-800">{{ getClassLabelFn(c) }}</span>
+        </label>
+        <p *ngIf="filteredClasses.length === 0" class="text-sm text-gray-400 text-center py-4">No classes match.</p>
+      </div>
+    </div>
+
     <div class="flex justify-end mt-4">
-      <button class="sec-btn flex items-center gap-2" (click)="generate()" [disabled]="generating$ | async">
-        <mat-spinner *ngIf="generating$ | async" diameter="16" class="!mr-1"></mat-spinner>
-        <mat-icon *ngIf="!(generating$ | async)">bolt</mat-icon>
-        Generate Fees
+      <button class="sec-btn flex items-center gap-2" (click)="generate()" [disabled]="!canGenerate">
+        <mat-spinner *ngIf="generating" diameter="16" class="!mr-1"></mat-spinner>
+        <mat-icon *ngIf="!generating">bolt</mat-icon>
+        {{ generating ? 'Generating…' : buttonLabel }}
       </button>
     </div>
+  </div>
+
+  <!-- Per-class results -->
+  <div *ngIf="results" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mt-6 mb-8">
+    <h5 class="text-base font-medium text-gray-700 mb-1">Results</h5>
+    <p class="text-sm text-gray-500 mb-3">
+      <span class="text-green-700">{{ count('Generated') }} generated</span> ·
+      <span class="text-gray-600">{{ count('Skipped') }} skipped</span> ·
+      <span class="text-red-600">{{ count('Failed') }} failed</span>
+    </p>
+    <table class="w-full text-sm">
+      <thead class="text-xs text-gray-500 uppercase tracking-wide bg-gray-50">
+        <tr>
+          <th class="text-left px-3 py-2">Class</th>
+          <th class="text-right px-3 py-2">Students</th>
+          <th class="text-left px-3 py-2">Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of results" class="border-t border-gray-100">
+          <td class="px-3 py-2 text-gray-800">{{ r.className }}</td>
+          <td class="px-3 py-2 text-right">{{ r.students }}</td>
+          <td class="px-3 py-2">
+            <span class="text-xs px-2 py-0.5 rounded-full"
+                  [ngClass]="r.status === 'Generated' ? 'bg-green-100 text-green-700' : r.status === 'Failed' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'">{{ r.status }}</span>
+            <span *ngIf="r.message" class="text-gray-500 ml-2">{{ r.message }}</span>
+          </td>
+        </tr>
+        <tr *ngIf="results.length === 0">
+          <td colspan="3" class="px-3 py-4 text-center text-gray-400">No classes have students this session.</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </div>

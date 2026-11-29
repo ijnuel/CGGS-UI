@@ -18,6 +18,16 @@ import { TableHeaderInterface } from '../../../../types/table';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { ToastNotificationService, NotificationTypeEnums } from '../../../../services/toast-notification.service';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../../environments/environment';
+import { GenericResponseInterface } from '../../../../types';
+
+interface EnrolmentResultInterface {
+  studentId: string;
+  name: string;
+  status: 'Added' | 'Skipped';
+  message: string | null;
+}
 
 @Component({
   selector: 'app-view-class',
@@ -32,6 +42,7 @@ export class ViewClassComponent implements OnInit, OnDestroy {
   allStudents$: Observable<StudentListInterface[] | null>;
   loading$: Observable<boolean>;
   studentClassLoading$: Observable<boolean>;
+  studentsLoading$: Observable<boolean>;
 
   tableHeaderData: TableHeaderInterface[] = [];
 
@@ -42,6 +53,12 @@ export class ViewClassComponent implements OnInit, OnDestroy {
   selectedSessionId: string = '';
   selectedClassId: string = '';
   showAddStudentDialog = false;
+  // Add-students dialog: several students can be picked and added at once
+  studentSearch = '';
+  pickedStudentIds = new Set<string>();
+  addingStudents = false;
+  enrolmentResults: EnrolmentResultInterface[] | null = null;
+  private studentsWithoutClass: StudentListInterface[] = [];
 
   currentClass: ClassListInterface | null = null;
   private sessionList: SessionListInterface[] = [];
@@ -69,6 +86,7 @@ export class ViewClassComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private toastService: ToastNotificationService,
     private location: Location,
+    private http: HttpClient,
   ) {
     this.class$ = this.classFacade.classAll$.pipe(map(classes => classes?.[0] ?? null));
     this.sessions$ = this.sessionFacade.sessionAll$;
@@ -76,6 +94,7 @@ export class ViewClassComponent implements OnInit, OnDestroy {
     this.allStudents$ = this.studentFacade.studentsWithoutClass$;
     this.loading$ = this.studentClassFacade.loading$;
     this.studentClassLoading$ = this.studentClassFacade.loading$;
+    this.studentsLoading$ = this.studentFacade.loading$;
 
     this.sessionForm = this.fb.group({ sessionId: [''] });
     this.studentForm = this.fb.group({
@@ -111,6 +130,10 @@ export class ViewClassComponent implements OnInit, OnDestroy {
 
     this.sessionFacade.getSessionAll();
     this.programmeTypeStreamFacade.getProgrammeTypeStreamAll();
+
+    this.allStudents$.pipe(takeUntil(this.destroy$)).subscribe(students => {
+      this.studentsWithoutClass = students ?? [];
+    });
 
     this.class$.pipe(takeUntil(this.destroy$)).subscribe(cls => {
       this.currentClass = cls;
@@ -272,34 +295,87 @@ export class ViewClassComponent implements OnInit, OnDestroy {
   showAddStudent() {
     this.showAddStudentDialog = true;
     this.studentForm.reset();
+    this.studentSearch = '';
+    this.pickedStudentIds.clear();
+    this.enrolmentResults = null;
+    this.studentsWithoutClass = [];
     this.studentFacade.getStudentsWithoutClass(this.selectedSessionId);
   }
 
   hideAddStudent() {
     this.showAddStudentDialog = false;
     this.studentForm.reset();
+    this.pickedStudentIds.clear();
+    this.enrolmentResults = null;
+  }
+
+  // Students without a class this session, narrowed by the search box
+  get filteredStudents(): StudentListInterface[] {
+    const q = this.studentSearch.trim().toLowerCase();
+    return this.studentsWithoutClass.filter(s =>
+      !q || this.getStudentLabelFn(s).toLowerCase().includes(q) || (s.studentNo ?? '').toLowerCase().includes(q));
+  }
+
+  togglePicked(id: string) {
+    if (this.pickedStudentIds.has(id)) this.pickedStudentIds.delete(id);
+    else this.pickedStudentIds.add(id);
+  }
+
+  get allShownPicked(): boolean {
+    const shown = this.filteredStudents;
+    return shown.length > 0 && shown.every(s => this.pickedStudentIds.has(s.id));
+  }
+
+  toggleAllShown() {
+    const shown = this.filteredStudents;
+    if (this.allShownPicked) shown.forEach(s => this.pickedStudentIds.delete(s.id));
+    else shown.forEach(s => this.pickedStudentIds.add(s.id));
+  }
+
+  get addedCount(): number {
+    return this.enrolmentResults?.filter(r => r.status === 'Added').length ?? 0;
+  }
+
+  get skippedResults(): EnrolmentResultInterface[] {
+    return this.enrolmentResults?.filter(r => r.status === 'Skipped') ?? [];
   }
 
   addStudentToClass() {
-    this.studentForm.markAllAsTouched();
-    if (!this.studentForm.valid) return;
+    if (this.pickedStudentIds.size === 0) {
+      this.toastService.openToast('Select at least one student', NotificationTypeEnums.WARNING);
+      return;
+    }
+    if (this.availableStreams.length > 0 && !this.studentForm.controls.streamId.value) {
+      this.studentForm.controls.streamId.markAsTouched();
+      return;
+    }
+    if (!this.selectedSessionId || !this.selectedClassId) return;
 
-    const { studentId, streamId } = this.studentForm.getRawValue();
-    if (!studentId || !this.selectedSessionId || !this.selectedClassId) return;
-
-    this.studentClassFacade.createStudentClass({
-      studentId,
-      sessionId: this.selectedSessionId,
-      classId: this.selectedClassId,
-      streamId: streamId ?? undefined,
-    });
-
-    this.studentClassFacade.createSuccess$.pipe(
-      filter(s => s === true), first(), takeUntil(this.destroy$)
-    ).subscribe(() => {
-      this.toastService.openToast('Student added to class successfully', NotificationTypeEnums.SUCCESS);
-      this.hideAddStudent();
-      this.loadStudentsInClass();
+    this.addingStudents = true;
+    this.http.post<GenericResponseInterface<EnrolmentResultInterface[]>>(
+      `${environment.baseUrl}/StudentClass/AddStudentsToClass`,
+      {
+        classId: this.selectedClassId,
+        sessionId: this.selectedSessionId,
+        streamId: this.studentForm.controls.streamId.value || null,
+        studentIds: [...this.pickedStudentIds],
+      },
+      { withCredentials: true },
+    ).subscribe({
+      next: (res) => {
+        this.addingStudents = false;
+        this.enrolmentResults = res.entity ?? [];
+        const added = this.addedCount;
+        if (added > 0) {
+          this.toastService.openToast(`${added} student${added === 1 ? '' : 's'} added to the class`, NotificationTypeEnums.SUCCESS);
+          this.loadStudentsInClass();
+          // Refresh the list so students just added drop out of it
+          this.pickedStudentIds.clear();
+          this.studentFacade.getStudentsWithoutClass(this.selectedSessionId);
+        }
+        if (this.skippedResults.length === 0) this.hideAddStudent();
+      },
+      error: () => (this.addingStudents = false),
     });
   }
 

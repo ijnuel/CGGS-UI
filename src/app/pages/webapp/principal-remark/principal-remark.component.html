@@ -44,6 +44,8 @@
     <ng-container *ngIf="selectedProgramTypeId; else selectProgramTypePrompt">
       <ng-container *ngIf="principalRemarkList$ | async as principalRemarks">
         <app-table
+          bulkDeleteEntity="PrincipalRemark"
+          bulkDeleteLabel="principal remarks"
           [tableData]="principalRemarks.data"
           [tableHeaderData]="tableHeaderData"
           [isLoading]="!!(loading$ | async)"

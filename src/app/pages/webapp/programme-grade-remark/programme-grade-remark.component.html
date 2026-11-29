@@ -44,6 +44,8 @@
     <ng-container *ngIf="selectedProgramTypeId; else selectProgramTypePrompt">
       <ng-container *ngIf="programmeGradeRemarkList$ | async as gradeRemarks">
         <app-table
+          bulkDeleteEntity="ProgrammeGradeRemark"
+          bulkDeleteLabel="grade remarks"
           [tableData]="gradeRemarks.data"
           [tableHeaderData]="tableHeaderData"
           [isLoading]="!!(loading$ | async)"

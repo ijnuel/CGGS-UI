@@ -43,6 +43,8 @@
   </div>
 
   <app-table
+    bulkDeleteEntity="FeeSetup"
+    bulkDeleteLabel="fee setups"
     [tableData]="(feeSetupList$ | async)?.data ?? []"
     [tableHeaderData]="tableHeaderData"
     [isLoading]="(loading$ | async) ?? false"
