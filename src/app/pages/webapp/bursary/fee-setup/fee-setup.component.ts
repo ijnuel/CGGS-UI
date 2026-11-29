@@ -20,6 +20,7 @@ import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confir
 import { ToastNotificationService, NotificationTypeEnums } from '../../../../services/toast-notification.service';
 import { CreateUpdateFeeSetupComponent, FeeSetupDialogData } from './create-update-fee-setup/create-update-fee-setup.component';
 import { getClassLabel } from '../../../../services/helper.service';
+import { CopyFeeSetupsDialogComponent, CopyFeeSetupsDialogData } from './copy-fee-setups-dialog.component';
 
 const tableHeader: TableHeaderInterface[] = [
   { key: 'feeTypeName', nestedKey: 'feeType.name', type: 'text', name: 'Fee Type', sortable: false, filterable: false, align: 'left' },
@@ -146,6 +147,20 @@ export class FeeSetupComponent implements OnInit, OnDestroy {
   }
 
   onRefresh() { this.feeSetupFacade.getFeeSetupList(this.lastQuery); }
+
+  // Copy the selected class's setup for the selected term to other classes
+  openCopy() {
+    const data: CopyFeeSetupsDialogData = {
+      classes: [...this.allClasses].sort((a, b) => this.getClassLabel(a).localeCompare(this.getClassLabel(b), undefined, { numeric: true })),
+      terms: this.schoolTermSessions,
+      classLabel: this.getClassLabel,
+      termLabel: this.getTermLabel,
+      sourceClassId: this.classFilterControl.value || null,
+      termId: this.termSessionFilterControl.value || null,
+    };
+    this.dialog.open(CopyFeeSetupsDialogComponent, { width: '680px', data })
+      .afterClosed().subscribe((copied) => { if (copied) this.onRefresh(); });
+  }
 
   openCreate() { this.openDialog(); }
 

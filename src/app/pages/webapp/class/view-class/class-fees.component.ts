@@ -17,6 +17,9 @@ import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confir
 import { NotificationTypeEnums, ToastNotificationService } from '../../../../services/toast-notification.service';
 import { asUtc } from '../../../../shared/support-sign-in/support-sign-in.component';
 import { downloadBlob } from '../../../../services/helper.service';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../../environments/environment';
+import { ClassReceiptsDialogComponent, ClassRemindersDialogComponent, ClassWaiveDialogComponent } from './class-fees-dialogs.component';
 
 type StatusFilter = 'All' | 'Unpaid' | 'Part Paid' | 'Paid' | 'Not Billed' | 'Owing';
 
@@ -49,6 +52,7 @@ export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
   summary: ClassFeeSummaryInterface | null = null;
   loading = false;
   exporting = false;
+  downloadingStatements = false;
   search = '';
   statusFilter: StatusFilter = 'All';
 
@@ -77,6 +81,7 @@ export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
     private sharedFacade: SharedFacade,
     private dialog: MatDialog,
     private toast: ToastNotificationService,
+    private http: HttpClient,
   ) {}
 
   ngOnInit(): void {
@@ -138,6 +143,42 @@ export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: () => (this.exporting = false),
     });
+  }
+
+  private get fileLabel(): string {
+    return [this.className, this.sessionName].filter(Boolean).join(' ');
+  }
+
+  // Statement PDFs for the students shown (all, unless filtered), zipped
+  downloadStatements(): void {
+    this.downloadingStatements = true;
+    this.toast.openToast('Preparing statements… this can take a minute for a large class', NotificationTypeEnums.INFO);
+    this.http.post(`${environment.baseUrl}/ClassFee/DownloadClassStatements`,
+      { classId: this.classId, sessionId: this.sessionId, studentIds: this.isFiltered ? this.rows.map((r) => r.studentId) : [] },
+      { responseType: 'blob', withCredentials: true },
+    ).subscribe({
+      next: (blob) => {
+        this.downloadingStatements = false;
+        downloadBlob(blob, `Statements - ${this.fileLabel}`.replace(/[\\/:*?"<>|]/g, '-') + '.zip');
+      },
+      error: () => (this.downloadingStatements = false),
+    });
+  }
+
+  openReceipts(): void {
+    this.dialog.open(ClassReceiptsDialogComponent, { width: '420px', data: { classId: this.classId, sessionId: this.sessionId, label: this.fileLabel } });
+  }
+
+  openReminders(): void {
+    this.dialog.open(ClassRemindersDialogComponent, {
+      width: '520px',
+      data: { classId: this.classId, sessionId: this.sessionId, students: this.rows.map((r) => ({ studentId: r.studentId, fullName: r.fullName, pending: r.pending })) },
+    });
+  }
+
+  openWaive(): void {
+    this.dialog.open(ClassWaiveDialogComponent, { width: '680px', data: { classId: this.classId, terms: this.summary?.terms ?? [] } })
+      .afterClosed().subscribe((changed) => { if (changed) this.load(); });
   }
 
   get isFiltered(): boolean {

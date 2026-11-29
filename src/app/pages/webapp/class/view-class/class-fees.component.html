@@ -20,6 +20,28 @@
         <mat-icon class="mr-1">refresh</mat-icon>
         Refresh
       </button>
+      <button mat-stroked-button [matMenuTriggerFor]="moreMenu" [disabled]="!summary || summary.students.length === 0">
+        <mat-icon class="mr-1">more_horiz</mat-icon>
+        More
+      </button>
+      <mat-menu #moreMenu="matMenu" xPosition="before">
+        <button mat-menu-item (click)="downloadStatements()" [disabled]="downloadingStatements || rows.length === 0">
+          <mat-icon>description</mat-icon>
+          <span>Download statements{{ isFiltered ? ' (' + rows.length + ' shown)' : '' }}</span>
+        </button>
+        <button mat-menu-item (click)="openReceipts()">
+          <mat-icon>receipt_long</mat-icon>
+          <span>Download receipts…</span>
+        </button>
+        <button mat-menu-item (click)="openReminders()" [disabled]="rows.length === 0">
+          <mat-icon>forward_to_inbox</mat-icon>
+          <span>Send fee reminders{{ isFiltered ? ' (' + rows.length + ' shown)' : '' }}…</span>
+        </button>
+        <button mat-menu-item (click)="openWaive()">
+          <mat-icon>money_off</mat-icon>
+          <span>Waive fee items…</span>
+        </button>
+      </mat-menu>
     </div>
   </div>
 

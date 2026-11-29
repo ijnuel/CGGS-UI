@@ -22,6 +22,7 @@ import { FeeTypeComponent } from './fee-type/fee-type.component';
 import { CreateUpdateFeeTypeComponent } from './fee-type/create-update-fee-type/create-update-fee-type.component';
 import { FeeSetupComponent } from './fee-setup/fee-setup.component';
 import { CreateUpdateFeeSetupComponent } from './fee-setup/create-update-fee-setup/create-update-fee-setup.component';
+import { CopyFeeSetupsDialogComponent } from './fee-setup/copy-fee-setups-dialog.component';
 import { GenerateFeesComponent } from './generate-fees/generate-fees.component';
 import { PaymentsComponent } from './payments/payments.component';
 import { TransactionsComponent } from './transactions/transactions.component';
@@ -147,6 +148,7 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [
+    CopyFeeSetupsDialogComponent,
     BursaryComponent,
     BursaryReportsComponent,
     FeeTypeComponent,
