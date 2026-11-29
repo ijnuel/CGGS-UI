@@ -44,6 +44,7 @@ export class ViewClassComponent implements OnInit, OnDestroy {
   showAddStudentDialog = false;
 
   currentClass: ClassListInterface | null = null;
+  private sessionList: SessionListInterface[] = [];
   allStreams: ProgrammeTypeStreamListInterface[] = [];
   availableStreams: ProgrammeTypeStreamListInterface[] = [];
 
@@ -123,6 +124,7 @@ export class ViewClassComponent implements OnInit, OnDestroy {
 
     this.sessions$.pipe(takeUntil(this.destroy$)).subscribe(sessions => {
       if (sessions) {
+        this.sessionList = sessions;
         const currentSession = sessions.find(s => s.isCurrent);
         if (currentSession && !this.selectedSessionId) {
           this.sessionForm.patchValue({ sessionId: currentSession.id });
@@ -140,6 +142,15 @@ export class ViewClassComponent implements OnInit, OnDestroy {
 
   get sessionFormControl() { return this.sessionForm.controls; }
   get studentFormControl() { return this.studentForm.controls; }
+
+  get currentClassName(): string {
+    const c = this.currentClass;
+    return c ? [c.classLevel?.name, c.classLevel?.level, c.name].filter((p) => p !== undefined && p !== null && p !== '').join(' ') : '';
+  }
+
+  get selectedSessionName(): string {
+    return this.sessionList.find((s) => s.id === this.selectedSessionId)?.name ?? '';
+  }
 
   get showStreamEdit() { return this.availableStreams.length > 0; }
 

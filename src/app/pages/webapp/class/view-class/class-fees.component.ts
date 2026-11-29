@@ -16,6 +16,7 @@ import { DropdownListInterface } from '../../../../types';
 import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { NotificationTypeEnums, ToastNotificationService } from '../../../../services/toast-notification.service';
 import { asUtc } from '../../../../shared/support-sign-in/support-sign-in.component';
+import { downloadBlob } from '../../../../services/helper.service';
 
 type StatusFilter = 'All' | 'Unpaid' | 'Part Paid' | 'Paid' | 'Not Billed' | 'Owing';
 
@@ -35,6 +36,9 @@ const ACTIVE = [BulkPaymentStatusEnum.Queued, BulkPaymentStatusEnum.Processing];
 export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
   @Input() classId = '';
   @Input() sessionId = '';
+  // Used to name the exported file
+  @Input() className = '';
+  @Input() sessionName = '';
 
   readonly asUtc = asUtc;
   readonly BatchStatus = BulkPaymentStatusEnum;
@@ -44,6 +48,7 @@ export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
 
   summary: ClassFeeSummaryInterface | null = null;
   loading = false;
+  exporting = false;
   search = '';
   statusFilter: StatusFilter = 'All';
 
@@ -119,6 +124,18 @@ export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
     this.classFeeService.getBulkPayments(this.classId, this.sessionId).subscribe({
       next: (batches) => (this.batches = batches),
       error: () => (this.batches = []),
+    });
+  }
+
+  exportToExcel(): void {
+    this.exporting = true;
+    this.classFeeService.exportClassFeeSummary(this.classId, this.sessionId).subscribe({
+      next: (blob) => {
+        this.exporting = false;
+        const name = ['Class Fees', this.className, this.sessionName].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '-');
+        downloadBlob(blob, `${name}.xlsx`);
+      },
+      error: () => (this.exporting = false),
     });
   }
 

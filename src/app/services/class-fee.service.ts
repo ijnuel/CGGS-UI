@@ -120,6 +120,14 @@ export class ClassFeeService {
     return this.get('GetClassFeeSummary', { classId, sessionId });
   }
 
+  exportClassFeeSummary(classId: string, sessionId: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/ExportClassFeeSummary`, {
+      params: new HttpParams({ fromObject: { classId, sessionId } }),
+      responseType: 'blob',
+      withCredentials: true,
+    });
+  }
+
   postBulkPayment(request: BulkPaymentRequestInterface): Observable<BulkPaymentBatchInterface> {
     return this.http
       .post<GenericResponseInterface<BulkPaymentBatchInterface>>(`${this.baseUrl}/PostBulkPayment`, request, { withCredentials: true })

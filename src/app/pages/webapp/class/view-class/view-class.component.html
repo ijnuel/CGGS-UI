@@ -66,7 +66,8 @@
   </div>
 
   <!-- Fees paid and pending, and bulk payment posting -->
-  <app-class-fees *ngIf="selectedSessionId && selectedClassId" [classId]="selectedClassId" [sessionId]="selectedSessionId"></app-class-fees>
+  <app-class-fees *ngIf="selectedSessionId && selectedClassId" [classId]="selectedClassId" [sessionId]="selectedSessionId"
+    [className]="currentClassName" [sessionName]="selectedSessionName"></app-class-fees>
 
   <!-- Edit Stream Modal -->
   <div *ngIf="showEditStreamDialog"
