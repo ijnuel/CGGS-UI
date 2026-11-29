@@ -12,12 +12,18 @@ import { ClassSubjectComponent } from './class-subject.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateClassSubjectComponent } from './create-update-class-subject/create-update-class-subject.component';
 import { provideNativeDateAdapter } from '@angular/material/core';
+import { AddSubjectsToClassesDialogComponent } from './add-subjects-to-classes-dialog.component';
+import { SubjectTeachersComponent } from './subject-teachers.component';
 import { ViewClassSubjectComponent } from './view-class-subject/view-class-subject.component';
 
 const routes: Routes = [
     {
         path: '',
         component: ClassSubjectComponent,
+    },
+    {
+        path: 'teachers',
+        component: SubjectTeachersComponent,
     },
 
     {
@@ -37,7 +43,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-    declarations: [ClassSubjectComponent, CreateUpdateClassSubjectComponent, ViewClassSubjectComponent],
+    declarations: [ClassSubjectComponent, CreateUpdateClassSubjectComponent, ViewClassSubjectComponent, AddSubjectsToClassesDialogComponent, SubjectTeachersComponent],
     imports: [
         CommonModule,
         SharedModule,

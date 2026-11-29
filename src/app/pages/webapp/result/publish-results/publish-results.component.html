@@ -31,6 +31,13 @@
     <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
       <p class="text-sm text-gray-600">{{ publishedCount }} of {{ classes.length }} classes published · {{ picked.size }} selected</p>
       <div class="flex gap-2">
+        <mat-checkbox [(ngModel)]="hideOverallPosition" class="self-center text-sm">Hide overall position</mat-checkbox>
+        <button mat-stroked-button (click)="downloadReportCards()" [disabled]="downloading || picked.size === 0"
+                matTooltip="Each selected class's report cards as a PDF, in one zip file">
+          <mat-spinner *ngIf="downloading" diameter="14" class="inline-block !mr-1"></mat-spinner>
+          <mat-icon *ngIf="!downloading" class="mr-1">download</mat-icon>
+          Report cards {{ picked.size || '' }}
+        </button>
         <button mat-stroked-button (click)="apply(false)" [disabled]="saving || toUnpublish === 0">
           <mat-icon class="mr-1">visibility_off</mat-icon>
           Unpublish {{ toUnpublish || '' }}

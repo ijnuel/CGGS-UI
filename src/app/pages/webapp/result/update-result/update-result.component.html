@@ -10,6 +10,17 @@
         <p class="text-sm font-semibold text-gray-700">Select Criteria</p>
         <p class="text-xs text-gray-400 mt-0.5">Choose session, class and subject to load the marksheet</p>
       </div>
+      <span class="flex gap-2">
+      <button mat-stroked-button [matMenuTriggerFor]="excelMenu" [disabled]="updateResultForm.invalid || excelBusy"
+              matTooltip="Fill in this class's scores in Excel and import them">
+        <mat-spinner *ngIf="excelBusy" diameter="14" class="inline-block !mr-1"></mat-spinner>
+        <mat-icon *ngIf="!excelBusy">table_view</mat-icon> Excel
+      </button>
+      <mat-menu #excelMenu="matMenu" xPosition="before">
+        <button mat-menu-item (click)="downloadScoreTemplate()"><mat-icon>download</mat-icon><span>Download score template</span></button>
+        <button mat-menu-item (click)="scoreFile.click()"><mat-icon>upload_file</mat-icon><span>Import filled-in template…</span></button>
+      </mat-menu>
+      <input #scoreFile type="file" accept=".xlsx" class="hidden" (change)="importScores($event)" />
       <button mat-raised-button color="primary"
         (click)="getMarksheet()"
         [disabled]="updateResultForm.invalid || (loading$ | async)">
@@ -17,6 +28,7 @@
         <mat-icon *ngIf="!(loading$ | async)">download</mat-icon>
         {{ (loading$ | async) ? 'Loading…' : 'Get Marksheet' }}
       </button>
+      </span>
     </div>
 
     <form [formGroup]="updateResultForm">
@@ -49,6 +61,25 @@
         </app-searchable-mat-select>
       </div>
     </form>
+  </div>
+
+  <!-- Excel import result -->
+  <div *ngIf="importResult" class="mb-5 p-3 rounded-lg border text-sm"
+       [ngClass]="importResult.errors.length ? 'border-red-200 bg-red-50' : 'border-green-200 bg-green-50'">
+    <div class="flex items-start gap-2">
+      <div class="flex-1">
+        <ng-container *ngIf="importResult.errors.length">
+          <p class="font-medium text-red-700">Nothing was imported. Fix these and import the file again:</p>
+          <ul class="list-disc list-inside text-red-700 mt-1 max-h-48 overflow-y-auto">
+            <li *ngFor="let e of importResult.errors">{{ e }}</li>
+          </ul>
+        </ng-container>
+        <p *ngIf="!importResult.errors.length" class="text-green-800">
+          Imported: {{ importResult.created }} new, {{ importResult.updated }} changed, {{ importResult.unchanged }} unchanged.
+        </p>
+      </div>
+      <button class="text-gray-400 hover:text-gray-600" (click)="importResult = null"><mat-icon style="font-size:16px">close</mat-icon></button>
+    </div>
   </div>
 
   <!-- Error alert -->

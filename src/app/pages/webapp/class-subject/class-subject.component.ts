@@ -1,4 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
+import { AddSubjectsToClassesDialogComponent } from './add-subjects-to-classes-dialog.component';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -59,6 +60,12 @@ export class ClassSubjectComponent implements OnDestroy {
   onQueryChange(query: PageQueryInterface) {
     this.lastQuery = { ...query, nestedProperties: this.nestedProperties };
     this.classSubjectFacade.getClassSubjectList(this.lastQuery);
+  }
+
+  // Same subjects for several classes in one go
+  openAddToClasses() {
+    this.dialog.open(AddSubjectsToClassesDialogComponent, { width: '720px' })
+      .afterClosed().subscribe((added) => { if (added) this.onRefresh(); });
   }
 
   onRefresh() {

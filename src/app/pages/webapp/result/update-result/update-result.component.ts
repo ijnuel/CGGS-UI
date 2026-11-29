@@ -17,6 +17,12 @@ import { ClassLevelListInterface } from '../../../../types/class-level';
 import { ToastNotificationService, NotificationTypeEnums } from '../../../../services/toast-notification.service';
 import { getClassLabel } from '../../../../services/helper.service';
 import { StaffAssignmentService } from '../../../../services/staff-assignment.service';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { environment } from '../../../../../environments/environment';
+import { downloadBlob } from '../../../../services/helper.service';
+import { GenericResponseInterface } from '../../../../types';
+
+interface ScoreImportResult { created: number; updated: number; unchanged: number; errors: string[]; }
 
 @Component({
   selector: 'app-update-result',
@@ -70,7 +76,8 @@ export class UpdateResultComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private toastService: ToastNotificationService,
-    private staffAssignmentService: StaffAssignmentService
+    private staffAssignmentService: StaffAssignmentService,
+    private http: HttpClient,
   ) {
     this.updateResultForm = this.fb.group({
       schoolTermSessionId: ['', Validators.required],
@@ -241,6 +248,55 @@ export class UpdateResultComponent implements OnInit, OnDestroy {
     this.sharedFacade.getSkillGradeList();
   }
 
+  // ── Excel: fill in the class's scores offline, then import ─────────────────
+  excelBusy = false;
+  private selectedSubjectName = '';
+  importResult: ScoreImportResult | null = null;
+
+  private get criteriaParams(): HttpParams | null {
+    if (this.updateResultForm.invalid) return null;
+    const { schoolTermSessionId, classId, subjectId } = this.updateResultForm.value;
+    return new HttpParams({ fromObject: { schoolTermSessionId, classId, subjectId } });
+  }
+
+  downloadScoreTemplate(): void {
+    const params = this.criteriaParams;
+    if (!params) return;
+    this.excelBusy = true;
+    this.http.get(`${environment.baseUrl}/Result/DownloadScoreTemplate`, { params, responseType: 'blob', withCredentials: true }).subscribe({
+      next: (blob) => {
+        this.excelBusy = false;
+        const subject = this.selectedSubjectName || 'Subject';
+        downloadBlob(blob, `Scores - ${subject}.xlsx`.replace(/[\\/:*?"<>|]/g, '-'));
+      },
+      error: () => (this.excelBusy = false),
+    });
+  }
+
+  importScores(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    const params = this.criteriaParams;
+    if (!file || !params) return;
+    const form = new FormData();
+    form.append('file', file);
+    this.excelBusy = true;
+    this.importResult = null;
+    this.http.post<GenericResponseInterface<ScoreImportResult>>(`${environment.baseUrl}/Result/ImportScores`, form, { params, withCredentials: true })
+      .subscribe({
+        next: (res) => {
+          this.excelBusy = false;
+          this.importResult = res.entity;
+          if (res.entity && res.entity.errors.length === 0) {
+            this.toastService.openToast(`Scores imported: ${res.entity.created} added, ${res.entity.updated} changed`, NotificationTypeEnums.SUCCESS);
+            this.getMarksheet();
+          }
+        },
+        error: () => (this.excelBusy = false),
+      });
+  }
+
   getMarksheet(): void {
     if (this.updateResultForm.valid) {
       const { schoolTermSessionId, classId, subjectId } = this.updateResultForm.value;
@@ -317,6 +373,7 @@ export class UpdateResultComponent implements OnInit, OnDestroy {
         const selectedSubject = subjects.find(s => s.id === subjectId);
         if (selectedSubject) {
           this.selectedSubjectType = selectedSubject.subjectType;
+          this.selectedSubjectName = selectedSubject.name ?? '';
         }
       }
     });
