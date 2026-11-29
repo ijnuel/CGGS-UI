@@ -26,6 +26,14 @@ export default [
     url: '/app/result/my-result'
   },
   {
+    name: 'Publish Results',
+    icon: 'assets/icons/result-icon.svg',
+    matIcon: 'publish',
+    description: "Publish or unpublish a term's results for many classes at once",
+    roles: [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin],
+    url: '/app/result/publish'
+  },
+  {
     name: 'Promote Students',
     icon: 'assets/icons/result-icon.svg',
     matIcon: 'trending_up',

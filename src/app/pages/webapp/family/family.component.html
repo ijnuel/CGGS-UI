@@ -6,6 +6,10 @@
         <mat-icon>refresh</mat-icon>
         <span>Refresh</span>
       </button>
+      <button mat-raised-button (click)="openImport()" class="flex items-center">
+        <mat-icon>upload_file</mat-icon>
+        <span>Import Families</span>
+      </button>
       <button mat-raised-button color="accent" routerLink="create" class="flex items-center">
         <mat-icon>add</mat-icon>
         <span>Create New</span>
@@ -14,6 +18,8 @@
   </div>
 
   <app-table
+    bulkDeleteEntity="Family"
+    bulkDeleteLabel="families"
     [tableData]="(familyList$ | async)?.data ?? []"
     [tableHeaderData]="tableHeaderData"
     [isLoading]="(loading$ | async) ?? false"

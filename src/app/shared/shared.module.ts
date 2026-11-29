@@ -10,6 +10,7 @@ import { CommonModule } from '@angular/common';
 import { TableLoaderComponent } from './table-loader/table-loader.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { LoadingSpinnerDirective } from './loading-spinner/loading-spinner.directive';
+import { PeopleImportDialogComponent } from './people-import-dialog/people-import-dialog.component';
 import { NgxCurrencyDirective } from 'ngx-currency';
 import { CardComponent } from './card/card.component';
 import { MatPaginator } from '@angular/material/paginator';
@@ -49,7 +50,8 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
     SupportSignInButtonComponent,
     SupportSignInDialogComponent,
     ImpersonationBannerComponent,
-    TypeToConfirmDialogComponent
+    TypeToConfirmDialogComponent,
+    PeopleImportDialogComponent
   ],
   imports: [
     RouterModule,
@@ -93,7 +95,8 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
     ResetPasswordButtonComponent,
     SupportSignInButtonComponent,
     SupportSignInDialogComponent,
-    ImpersonationBannerComponent
+    ImpersonationBannerComponent,
+    PeopleImportDialogComponent
   ],
 })
 export class SharedModule {}

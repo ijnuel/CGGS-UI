@@ -10,6 +10,7 @@ import { PaginatedResponseInterface, PageQueryInterface } from '../../../types';
 import { TableHeaderInterface } from '../../../types/table';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { PeopleImportDialogComponent, PeopleImportDialogData } from '../../../shared/people-import-dialog/people-import-dialog.component';
 import { ToastNotificationService, NotificationTypeEnums } from '../../../services/toast-notification.service';
 import { tableHeader } from './table-header';
 
@@ -53,6 +54,16 @@ export class FamilyComponent implements OnDestroy {
   onQueryChange(query: PageQueryInterface) {
     this.lastQuery = query;
     this.familyFacade.getFamilyList(query);
+  }
+
+  // Bulk import from Excel; each row is created with a login, as the Create form does
+  openImport() {
+    const data: PeopleImportDialogData = {
+      title: 'Import Families', noun: 'families', controller: 'Family', importAction: 'ImportFamilies',
+      templateFileName: 'Family_Import_Template.xlsx', loginLabel: 'Family No',
+    };
+    this.dialog.open(PeopleImportDialogComponent, { width: '640px', data })
+      .afterClosed().subscribe((created) => { if (created) this.onRefresh(); });
   }
 
   onRefresh() {

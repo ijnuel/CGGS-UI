@@ -11,6 +11,8 @@
     </div>
   </div>
   <app-table
+    bulkDeleteEntity="CompanyCoreValue"
+    bulkDeleteLabel="core values"
     [tableData]="(companyCoreValueList$ | async)?.data ?? []"
     [tableHeaderData]="tableHeaderData"
     [isLoading]="(loading$ | async) ?? false"

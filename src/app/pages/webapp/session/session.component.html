@@ -14,6 +14,8 @@
   </div>
 
   <app-table
+    bulkDeleteEntity="Session"
+    bulkDeleteLabel="sessions"
     [tableData]="(sessionList$ | async)?.data ?? []"
     [tableHeaderData]="tableHeaderData"
     [isLoading]="(loading$ | async) ?? false"

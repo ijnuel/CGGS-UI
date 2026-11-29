@@ -11,6 +11,8 @@
     </div>
   </div>
   <app-table
+    bulkDeleteEntity="CompanyGalleryImage"
+    bulkDeleteLabel="gallery images"
     [tableData]="(companyGalleryImageList$ | async)?.data ?? []"
     [tableHeaderData]="tableHeaderData"
     [isLoading]="(loading$ | async) ?? false"

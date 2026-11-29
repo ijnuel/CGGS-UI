@@ -14,6 +14,7 @@ import { ViewResultComponent } from './view-result/view-result.component';
 import { StudentResultComponent } from './student-result/student-result.component';
 import { PromoteStudentsComponent } from './promote-students/promote-students.component';
 import { ReportCardComponent } from './report-card/report-card.component';
+import { PublishResultsComponent } from './publish-results/publish-results.component';
 import { UserRolesEnum } from '../../../types/auth';
 import { SharedModule } from '../../../shared/shared.module';
 import { provideNativeDateAdapter } from '@angular/material/core';
@@ -44,6 +45,11 @@ const routes: Routes = [
         data: { roles: [UserRolesEnum.Student] },
     },
     {
+        path: 'publish',
+        component: PublishResultsComponent,
+        data: { roles: [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin] },
+    },
+    {
         path: 'promote',
         component: PromoteStudentsComponent,
         data: { roles: [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin] },
@@ -51,7 +57,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-    declarations: [ResultComponent, UpdateResultComponent, ViewResultComponent, StudentResultComponent, PromoteStudentsComponent, ReportCardComponent],
+    declarations: [ResultComponent, UpdateResultComponent, ViewResultComponent, StudentResultComponent, PromoteStudentsComponent, ReportCardComponent, PublishResultsComponent],
     imports: [
         CommonModule,
         SharedModule,

@@ -500,3 +500,29 @@ tr.filter-row.mat-mdc-header-row {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+// ── Multi-select ────────────────────────────────────────────────────────────
+.selection-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+}
+.selection-count {
+  font-size: 14px;
+  font-weight: 500;
+  color: #3730a3;
+}
+.selection-delete {
+  color: #dc2626 !important;
+  border-color: #fca5a5 !important;
+}
+.select-cell {
+  width: 48px;
+  padding-right: 0 !important;
+}

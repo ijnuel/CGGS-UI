@@ -10,6 +10,7 @@ import { PaginatedResponseInterface, PageQueryInterface } from '../../../types';
 import { TableHeaderInterface, TableActionInterface } from '../../../types/table';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { PeopleImportDialogComponent, PeopleImportDialogData } from '../../../shared/people-import-dialog/people-import-dialog.component';
 import { RoleDialogComponent, RoleDialogData } from '../../../shared/role-dialog/role-dialog.component';
 import { RoleFacade } from '../../../store/role/role.facade';
 import * as RoleAction from '../../../store/role/role.actions';
@@ -86,6 +87,16 @@ export class StaffComponent implements OnDestroy {
   onQueryChange(query: PageQueryInterface) {
     this.lastQuery = query;
     this.staffFacade.getStaffList(query);
+  }
+
+  // Bulk import from Excel; each row is created with a login, as the Create form does
+  openImport() {
+    const data: PeopleImportDialogData = {
+      title: 'Import Staff', noun: 'staff', controller: 'Staff', importAction: 'ImportStaff',
+      templateFileName: 'Staff_Import_Template.xlsx', loginLabel: 'Staff No',
+    };
+    this.dialog.open(PeopleImportDialogComponent, { width: '640px', data })
+      .afterClosed().subscribe((created) => { if (created) this.onRefresh(); });
   }
 
   onRefresh() {

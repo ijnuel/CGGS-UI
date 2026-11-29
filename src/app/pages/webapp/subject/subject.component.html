@@ -14,6 +14,8 @@
   </div>
 
   <app-table
+    bulkDeleteEntity="Subject"
+    bulkDeleteLabel="subjects"
     [tableData]="subjectList"
     [tableHeaderData]="tableHeaderData"
     [isLoading]="(loading$ | async) ?? false"
