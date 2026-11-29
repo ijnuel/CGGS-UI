@@ -120,9 +120,13 @@ export class ClassFeeService {
     return this.get('GetClassFeeSummary', { classId, sessionId });
   }
 
-  exportClassFeeSummary(classId: string, sessionId: string): Observable<Blob> {
+  // search and status match the page's filters, so the file holds the rows shown there
+  exportClassFeeSummary(classId: string, sessionId: string, search = '', status = 'All'): Observable<Blob> {
+    let params = new HttpParams({ fromObject: { classId, sessionId } });
+    if (search.trim()) params = params.set('search', search.trim());
+    if (status && status !== 'All') params = params.set('status', status);
     return this.http.get(`${this.baseUrl}/ExportClassFeeSummary`, {
-      params: new HttpParams({ fromObject: { classId, sessionId } }),
+      params,
       responseType: 'blob',
       withCredentials: true,
     });
