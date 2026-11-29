@@ -11,7 +11,7 @@ import {
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { MatTableDataSource } from '@angular/material/table';
-import { TableHeaderInterface, TableActionInterface } from '../../types/table';
+import { TableHeaderInterface, TableActionInterface, TableBulkActionInterface } from '../../types/table';
 import { PageQueryInterface, QueryInterface, GenericResponseInterface } from '../../types';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -63,6 +63,9 @@ export class TableComponent implements OnInit, OnChanges, OnDestroy {
   @Input() bulkDeleteLabel = 'records';
   @Input() rowKey = 'id';
   @Output() bulkDeleted = new EventEmitter<string[]>();
+  // Other actions for the ticked rows; the parent handles them and reloads (which clears the selection)
+  @Input() bulkActions: TableBulkActionInterface[] = [];
+  @Output() bulkAction = new EventEmitter<{ key: string; rows: any[] }>();
   selected = new Map<string, any>();
   isBulkDeleting = false;
 
@@ -115,10 +118,20 @@ export class TableComponent implements OnInit, OnChanges, OnDestroy {
     }
     // A new page of data (or a reload) starts with nothing selected
     if (changes['tableData']) this.selected.clear();
+    // Bulk actions can arrive after the first render (e.g. once the user's role is known)
+    if (changes['bulkActions'] && this.initialized && this.displayedColumns.includes('select') !== this.selectable) {
+      this.initializeTable();
+    }
   }
 
   get selectable(): boolean {
-    return !!this.bulkDeleteEntity;
+    return !!this.bulkDeleteEntity || this.bulkActions.length > 0;
+  }
+
+  readonly trackBulkAction = (_: number, a: TableBulkActionInterface) => a.key;
+
+  onBulkAction(key: string): void {
+    this.bulkAction.emit({ key, rows: [...this.selected.values()] });
   }
 
   private keyOf(row: any): string {

@@ -11,6 +11,7 @@ import { TableLoaderComponent } from './table-loader/table-loader.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { LoadingSpinnerDirective } from './loading-spinner/loading-spinner.directive';
 import { PeopleImportDialogComponent } from './people-import-dialog/people-import-dialog.component';
+import { BulkResetPasswordsDialogComponent } from './bulk-user-actions/bulk-reset-passwords-dialog.component';
 import { NgxCurrencyDirective } from 'ngx-currency';
 import { CardComponent } from './card/card.component';
 import { MatPaginator } from '@angular/material/paginator';
@@ -51,7 +52,8 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
     SupportSignInDialogComponent,
     ImpersonationBannerComponent,
     TypeToConfirmDialogComponent,
-    PeopleImportDialogComponent
+    PeopleImportDialogComponent,
+    BulkResetPasswordsDialogComponent
   ],
   imports: [
     RouterModule,

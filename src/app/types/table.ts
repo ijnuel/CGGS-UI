@@ -19,3 +19,12 @@ export interface TableActionInterface {
   disabled?: (row: any) => boolean;
   show?: (row: any) => boolean;
 }
+
+// An action for the rows ticked in a table (shown in the selection bar)
+export interface TableBulkActionInterface {
+  key: string;
+  label: string;
+  icon: string;
+  // Extra classes for the button, e.g. a colour
+  class?: string;
+}

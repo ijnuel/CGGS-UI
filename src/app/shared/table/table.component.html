@@ -21,7 +21,11 @@
   <!-- Selection bar -->
   <div *ngIf="selectable && selected.size > 0" class="selection-bar">
     <span class="selection-count">{{ selected.size }} selected</span>
-    <button mat-stroked-button class="selection-delete" (click)="deleteSelected()" [disabled]="isBulkDeleting">
+    <button *ngFor="let a of bulkActions; trackBy: trackBulkAction" mat-stroked-button [ngClass]="a.class ?? ''" (click)="onBulkAction(a.key)" [disabled]="isBulkDeleting">
+      <mat-icon>{{ a.icon }}</mat-icon>
+      {{ a.label }}
+    </button>
+    <button *ngIf="bulkDeleteEntity" mat-stroked-button class="selection-delete" (click)="deleteSelected()" [disabled]="isBulkDeleting">
       <mat-icon>delete</mat-icon>
       {{ isBulkDeleting ? 'Deleting…' : 'Delete selected' }}
     </button>

@@ -1,4 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
+import { BulkUserActionsService } from '../../../shared/bulk-user-actions/bulk-user-actions.service';
+import { TableBulkActionInterface } from '../../../types/table';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -44,7 +46,18 @@ export class StaffComponent implements OnDestroy {
     },
   ];
 
+  // Account actions for ticked rows: assign a role, and (super admins) reset passwords
+  bulkUserActions$: Observable<TableBulkActionInterface[]> = this.bulkUserActions.actions$();
+
+  onBulkAction(event: { key: string; rows: any[] }) {
+    this.bulkUserActions.handle(event.key, event.rows.map((row: any) => ({
+      userId: row.userId,
+      name: [row.firstName, row.middleName, row.lastName].filter(Boolean).join(' '),
+    })));
+  }
+
   constructor(
+    private bulkUserActions: BulkUserActionsService,
     private router: Router,
     private route: ActivatedRoute,
     private staffFacade: StaffFacade,

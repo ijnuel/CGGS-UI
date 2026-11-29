@@ -13,6 +13,8 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { StudentComponent } from './student.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateStudentComponent } from './create-update-student/create-update-student.component';
+import { StudentPhotoUploadDialogComponent } from './student-photo-upload-dialog.component';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { StudentBulkImportDialogComponent } from './create-update-student/student-bulk-import-dialog.component';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewStudentComponent } from './view-student/view-student.component';
@@ -41,8 +43,9 @@ const routes: Routes = [
 ];
 
 @NgModule({
-    declarations: [StudentComponent, CreateUpdateStudentComponent, ViewStudentComponent, StudentFeesDialogComponent, StudentBulkImportDialogComponent],
+    declarations: [StudentComponent, CreateUpdateStudentComponent, ViewStudentComponent, StudentFeesDialogComponent, StudentBulkImportDialogComponent, StudentPhotoUploadDialogComponent],
     imports: [
+        MatProgressBarModule,
         CommonModule,
         SharedModule,
         RouterModule.forChild(routes),

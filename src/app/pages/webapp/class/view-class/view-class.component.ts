@@ -14,7 +14,7 @@ import {
   PaginatedResponseInterface, PageQueryInterface, ClassListInterface,
   ProgrammeTypeStreamListInterface,
 } from '../../../../types';
-import { TableHeaderInterface } from '../../../../types/table';
+import { TableHeaderInterface, TableBulkActionInterface } from '../../../../types/table';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { ToastNotificationService, NotificationTypeEnums } from '../../../../services/toast-notification.service';
@@ -25,7 +25,7 @@ import { GenericResponseInterface } from '../../../../types';
 interface EnrolmentResultInterface {
   studentId: string;
   name: string;
-  status: 'Added' | 'Skipped';
+  status: 'Added' | 'Moved' | 'Updated' | 'Skipped';
   message: string | null;
 }
 
@@ -59,6 +59,17 @@ export class ViewClassComponent implements OnInit, OnDestroy {
   addingStudents = false;
   enrolmentResults: EnrolmentResultInterface[] | null = null;
   private studentsWithoutClass: StudentListInterface[] = [];
+
+  // Move / change stream for ticked students
+  moveMode: 'move' | 'stream' | null = null;
+  moveRows: StudentClassListInterface[] = [];
+  moveClasses: ClassListInterface[] = [];
+  readonly moveClassControl = new FormControl<string | null>(null);
+  readonly moveStreamControl = new FormControl<string | null>(null);
+  moving = false;
+  moveResults: EnrolmentResultInterface[] | null = null;
+  classLabel = (c: ClassListInterface): string =>
+    [c.classLevel?.name, c.classLevel?.level, c.name].filter(p => p !== undefined && p !== null && p !== '').join(' ');
 
   currentClass: ClassListInterface | null = null;
   private sessionList: SessionListInterface[] = [];
@@ -131,6 +142,9 @@ export class ViewClassComponent implements OnInit, OnDestroy {
     this.sessionFacade.getSessionAll();
     this.programmeTypeStreamFacade.getProgrammeTypeStreamAll();
 
+    // A stream picked for one class may not exist in the next one chosen
+    this.moveClassControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.moveStreamControl.reset());
+
     this.allStudents$.pipe(takeUntil(this.destroy$)).subscribe(students => {
       this.studentsWithoutClass = students ?? [];
     });
@@ -175,6 +189,74 @@ export class ViewClassComponent implements OnInit, OnDestroy {
     return this.sessionList.find((s) => s.id === this.selectedSessionId)?.name ?? '';
   }
 
+  // Rebuilt only when the class's streams change, so the table keeps the same buttons between checks
+  enrolmentBulkActions: TableBulkActionInterface[] = [{ key: 'move', label: 'Move to class', icon: 'swap_horiz' }];
+
+  // Streams of the class the students end up in
+  get moveStreams(): ProgrammeTypeStreamListInterface[] {
+    const programId = this.moveMode === 'move'
+      ? this.moveClasses.find(c => c.id === this.moveClassControl.value)?.classLevel?.programmeTypeId
+      : this.currentClass?.classLevel?.programmeTypeId;
+    return programId ? this.allStreams.filter(s => s.programTypeId === programId) : [];
+  }
+
+  get canSubmitMove(): boolean {
+    if (this.moveMode === 'move') return !!this.moveClassControl.value && (this.moveStreams.length === 0 || !!this.moveStreamControl.value);
+    return !!this.moveStreamControl.value;
+  }
+
+  get moveDone(): number { return this.moveResults?.filter(r => r.status === 'Moved' || r.status === 'Updated').length ?? 0; }
+  get moveSkipped(): EnrolmentResultInterface[] { return this.moveResults?.filter(r => r.status === 'Skipped') ?? []; }
+
+  openMove(event: { key: string; rows: StudentClassListInterface[] }) {
+    this.moveMode = event.key === 'stream' ? 'stream' : 'move';
+    this.moveRows = event.rows;
+    this.moveResults = null;
+    this.moveClassControl.reset();
+    this.moveStreamControl.reset();
+    if (this.moveMode === 'move' && this.moveClasses.length === 0) {
+      this.http.post<GenericResponseInterface<ClassListInterface[]>>(
+        `${environment.baseUrl}/Class/GetAll`,
+        { nestedProperties: [{ name: 'classLevel', innerNestedProperties: [{ name: 'programmeType' }] }] },
+        { withCredentials: true },
+      ).subscribe(res => {
+        this.moveClasses = (res.entity ?? []).filter(c => c.id !== this.selectedClassId)
+          .sort((a, b) => this.classLabel(a).localeCompare(this.classLabel(b), undefined, { numeric: true }));
+      });
+    }
+  }
+
+  closeMove() {
+    this.moveMode = null;
+    this.moveRows = [];
+    this.moveResults = null;
+  }
+
+  submitMove() {
+    if (!this.canSubmitMove) return;
+    this.moving = true;
+    this.http.post<GenericResponseInterface<EnrolmentResultInterface[]>>(
+      `${environment.baseUrl}/StudentClass/UpdateEnrolments`,
+      {
+        studentClassIds: this.moveRows.map(r => r.id),
+        classId: this.moveMode === 'move' ? this.moveClassControl.value : null,
+        streamId: this.moveStreamControl.value || null,
+      },
+      { withCredentials: true },
+    ).subscribe({
+      next: (res) => {
+        this.moving = false;
+        this.moveResults = res.entity ?? [];
+        if (this.moveDone > 0) {
+          this.toastService.openToast(`${this.moveDone} student${this.moveDone === 1 ? '' : 's'} ${this.moveMode === 'move' ? 'moved' : 'updated'}`, NotificationTypeEnums.SUCCESS);
+          this.loadStudentsInClass();
+        }
+        if (this.moveSkipped.length === 0) this.closeMove();
+      },
+      error: () => (this.moving = false),
+    });
+  }
+
   get showStreamEdit() { return this.availableStreams.length > 0; }
 
   private refreshAvailableStreams() {
@@ -190,6 +272,10 @@ export class ViewClassComponent implements OnInit, OnDestroy {
       this.studentForm.controls.streamId.setValue(null, { emitEvent: false });
     }
     this.studentForm.controls.streamId.updateValueAndValidity({ emitEvent: false });
+    this.enrolmentBulkActions = [
+      { key: 'move', label: 'Move to class', icon: 'swap_horiz' },
+      ...(this.availableStreams.length > 0 ? [{ key: 'stream', label: 'Change stream', icon: 'call_split' }] : []),
+    ];
     this.rebuildTableHeaders();
   }
 

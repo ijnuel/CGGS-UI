@@ -52,6 +52,8 @@
     <app-table
       bulkDeleteEntity="StudentClass"
       bulkDeleteLabel="students from this class"
+      [bulkActions]="enrolmentBulkActions"
+      (bulkAction)="openMove($event)"
       [tableHeaderData]="tableHeaderData"
       [tableData]="(studentClassListDisplayed$ | async)?.data ?? []"
       [totalLength]="(studentClassListDisplayed$ | async)?.totalCount ?? 0"
@@ -100,6 +102,59 @@
           (click)="saveStreamEdit()"
           [disabled]="studentClassLoading$ | async">
           Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Move / change stream for ticked students -->
+  <div *ngIf="moveMode"
+    class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md mx-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-semibold">{{ moveMode === 'move' ? 'Move students to another class' : 'Change stream' }}</h3>
+        <button mat-icon-button (click)="closeMove()">
+          <mat-icon class="text-gray-400">close</mat-icon>
+        </button>
+      </div>
+      <p class="text-sm text-gray-500 mb-3">
+        {{ moveRows.length }} student{{ moveRows.length === 1 ? '' : 's' }} selected.
+        <ng-container *ngIf="moveMode === 'move'">They stay in the same session. Students who have already paid fees this session are not moved.</ng-container>
+      </p>
+
+      <div *ngIf="moveResults && moveSkipped.length" class="rounded-lg border border-amber-200 bg-amber-50 p-3 mb-3 text-sm">
+        <p *ngIf="moveDone" class="text-green-700 font-medium mb-1">{{ moveDone }} updated.</p>
+        <p class="text-amber-800 font-medium">{{ moveSkipped.length }} not changed:</p>
+        <ul class="list-disc list-inside text-amber-800">
+          <li *ngFor="let r of moveSkipped">{{ r.name }} — {{ r.message }}</li>
+        </ul>
+      </div>
+
+      <ng-container *ngIf="!moveResults">
+        <div *ngIf="moveMode === 'move'">
+          <app-searchable-mat-select
+            label="Class"
+            placeholder="Choose a class"
+            [options]="moveClasses"
+            [labelFn]="classLabel"
+            valueKey="id"
+            formInputClass="w-full"
+            [formControl]="moveClassControl"
+          ></app-searchable-mat-select>
+        </div>
+        <mat-form-field *ngIf="moveStreams.length > 0" class="w-full form-input">
+          <mat-label>Stream</mat-label>
+          <mat-select [formControl]="moveStreamControl">
+            <mat-option *ngFor="let s of moveStreams" [value]="s.id">{{ s.name }}</mat-option>
+          </mat-select>
+          <mat-hint *ngIf="moveMode === 'move'">Required: the class's programme has streams</mat-hint>
+        </mat-form-field>
+      </ng-container>
+
+      <div class="flex justify-end gap-2 mt-5">
+        <button mat-button (click)="closeMove()">{{ moveResults ? 'Close' : 'Cancel' }}</button>
+        <button *ngIf="!moveResults" mat-raised-button color="primary" (click)="submitMove()" [disabled]="moving || !canSubmitMove">
+          {{ moveMode === 'move' ? 'Move' : 'Change stream' }}
         </button>
       </div>
     </div>
