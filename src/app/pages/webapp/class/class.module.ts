@@ -13,6 +13,8 @@ import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateClassComponent } from './create-update-class/create-update-class.component';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewClassComponent } from './view-class/view-class.component';
+import { ClassFeesComponent } from './view-class/class-fees.component';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 const routes: Routes = [
     {
@@ -37,7 +39,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-    declarations: [ClassComponent, CreateUpdateClassComponent, ViewClassComponent],
+    declarations: [ClassComponent, CreateUpdateClassComponent, ViewClassComponent, ClassFeesComponent],
     imports: [
         CommonModule,
         SharedModule,
@@ -50,6 +52,7 @@ const routes: Routes = [
         MatDatepickerModule,
         MatSelectModule,
         MatRadioModule,
+        MatProgressBarModule,
     ],
     providers: [provideNativeDateAdapter()],
 })
