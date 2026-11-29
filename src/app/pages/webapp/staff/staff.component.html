@@ -18,6 +18,8 @@
   </div>
 
   <app-table
+    [bulkActions]="(bulkUserActions$ | async) ?? []"
+    (bulkAction)="onBulkAction($event)"
     bulkDeleteEntity="Staff"
     bulkDeleteLabel="staff"
     [tableData]="(staffList$ | async)?.data ?? []"
