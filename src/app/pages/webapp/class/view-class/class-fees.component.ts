@@ -129,14 +129,19 @@ export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
 
   exportToExcel(): void {
     this.exporting = true;
-    this.classFeeService.exportClassFeeSummary(this.classId, this.sessionId).subscribe({
+    this.classFeeService.exportClassFeeSummary(this.classId, this.sessionId, this.search, this.statusFilter).subscribe({
       next: (blob) => {
         this.exporting = false;
-        const name = ['Class Fees', this.className, this.sessionName].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '-');
+        const filter = this.statusFilter !== 'All' ? this.statusFilter : this.search.trim() ? 'Filtered' : '';
+        const name = ['Class Fees', this.className, this.sessionName, filter].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '-');
         downloadBlob(blob, `${name}.xlsx`);
       },
       error: () => (this.exporting = false),
     });
+  }
+
+  get isFiltered(): boolean {
+    return this.statusFilter !== 'All' || !!this.search.trim();
   }
 
   get rows(): ClassFeeStudentInterface[] {

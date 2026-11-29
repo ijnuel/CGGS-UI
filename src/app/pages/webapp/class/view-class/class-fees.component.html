@@ -10,11 +10,11 @@
         <mat-icon class="mr-1">playlist_add_check</mat-icon>
         Bulk post payments
       </button>
-      <button mat-stroked-button (click)="exportToExcel()" [disabled]="exporting || !summary || summary.students.length === 0"
-              matTooltip="Download every student's fees for this session as an Excel sheet">
+      <button mat-stroked-button (click)="exportToExcel()" [disabled]="exporting || !summary || rows.length === 0"
+              [matTooltip]="isFiltered ? 'Download the ' + rows.length + ' students shown (search and status filter applied) as an Excel sheet' : 'Download every student\'s fees for this session as an Excel sheet'">
         <mat-spinner *ngIf="exporting" diameter="14" class="inline-block !mr-1"></mat-spinner>
         <mat-icon *ngIf="!exporting" class="mr-1">download</mat-icon>
-        Export to Excel
+        Export to Excel<span *ngIf="isFiltered && summary">&nbsp;({{ rows.length }})</span>
       </button>
       <button mat-stroked-button (click)="load()" [disabled]="loading">
         <mat-icon class="mr-1">refresh</mat-icon>
