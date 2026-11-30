@@ -106,6 +106,12 @@ export class DashboardComponent implements OnInit {
         route: '/app/payment', hideCount: true,
         roles: [UserRolesEnum.Student],
       },
+      {
+        label: "Children's Fees", count$: of(null),
+        icon: 'receipt_long', color: 'text-purple-500', bg: 'bg-purple-50',
+        route: '/app/payment', hideCount: true,
+        roles: [UserRolesEnum.Family],
+      },
     ];
 
     this.allQuickLinks = [
@@ -143,6 +149,11 @@ export class DashboardComponent implements OnInit {
         label: 'My Payments', icon: 'receipt_long', route: '/app/payment',
         description: 'View fees and make payments',
         roles: [UserRolesEnum.Student],
+      },
+      {
+        label: "Children's Fees", icon: 'receipt_long', route: '/app/payment',
+        description: "View your children's fees and make payments",
+        roles: [UserRolesEnum.Family],
       },
       {
         label: 'Classes', icon: 'school', route: '/app/class',

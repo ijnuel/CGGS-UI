@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
+import { ActivatedRoute } from '@angular/router';
 import { AuthFacade } from '../../../../store/auth/auth.facade';
 import { StudentFacade } from '../../../../store/student/student.facade';
 import { WalletTransactionFacade } from '../../../../store/wallet-transaction/wallet-transaction.facade';
@@ -20,6 +21,7 @@ export class WalletHistoryComponent implements OnInit, OnDestroy {
   error: string | null = null;
 
   constructor(
+    private route: ActivatedRoute,
     private authFacade: AuthFacade,
     private studentFacade: StudentFacade,
     private walletTransactionFacade: WalletTransactionFacade
@@ -43,8 +45,10 @@ export class WalletHistoryComponent implements OnInit, OnDestroy {
       take(1),
       takeUntil(this.destroy$),
     ).subscribe((currentUser) => {
+      // A parent opens this for one of their children (?studentId=); a student sees their own
+      const studentId = this.route.snapshot.queryParamMap.get('studentId');
       this.studentFacade.getStudentByProperties({
-        queryProperties: [{ name: 'userId', value: currentUser!.userId }],
+        queryProperties: [studentId ? { name: 'id', value: studentId } : { name: 'userId', value: currentUser!.userId }],
         nestedProperties: [{ name: 'studentWallet' }],
       });
 

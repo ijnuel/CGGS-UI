@@ -29,8 +29,18 @@ function serializeDates(value: any): any {
   return value;
 }
 
-function extractErrorMessage(body: any): string {
-  const fallback = 'An unexpected error occurred.';
+// Shown when the response carries no message of its own
+function fallbackMessage(status: number): string {
+  switch (status) {
+    case 0: return "Couldn't reach the server. Check your connection and try again.";
+    case 403: return "You don't have permission to do this. Ask an administrator to update your role.";
+    case 404: return 'The requested item was not found.';
+    default: return status >= 500 ? 'Something went wrong on the server. Please try again.' : 'An unexpected error occurred.';
+  }
+}
+
+function extractErrorMessage(body: any, status = -1): string {
+  const fallback = fallbackMessage(status);
 
   let parsed = body;
   if (typeof parsed === 'string') {
@@ -80,7 +90,7 @@ export class AppInterceptorService implements HttpInterceptor {
         if (error.error instanceof Blob) {
           return from(error.error.text()).pipe(
             switchMap((text) => {
-              this.showError(extractErrorMessage(text), error.status);
+              this.showError(extractErrorMessage(text, error.status), error.status);
               return throwError(() => "Blob error: " + text);
             })
           );
@@ -91,7 +101,7 @@ export class AppInterceptorService implements HttpInterceptor {
           ? { message: error.error.message }
           : error.error;
 
-        this.showError(extractErrorMessage(body), error.status);
+        this.showError(extractErrorMessage(body, error.status), error.status);
         return throwError(() => "HTTP error: " + error.status);
       })
     );

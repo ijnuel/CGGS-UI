@@ -13,7 +13,7 @@ import {
   ToastNotificationService,
   NotificationTypeEnums,
 } from '../../../../services/toast-notification.service';
-import { getClassLabel } from '../../../../services/helper.service';
+import { downloadBlob, getClassLabel } from '../../../../services/helper.service';
 import { StaffAssignmentService } from '../../../../services/staff-assignment.service';
 
 @Component({
@@ -35,6 +35,8 @@ export class ViewResultComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
   private hasAutoSelectedSchoolTermSession = false;
+  private classList: ClassListInterface[] = [];
+  private termList: SchoolTermSessionListInterface[] = [];
 
   constructor(
     private fb: FormBuilder,
@@ -61,11 +63,21 @@ export class ViewResultComponent implements OnInit, OnDestroy {
     );
   }
 
+  private selectionLabel(): string {
+    const { classId, schoolTermSessionId } = this.viewResultForm.getRawValue();
+    const cls = this.classList.find(c => c.id === classId);
+    const term = this.termList.find(t => t.id === schoolTermSessionId);
+    const termLabel = term ? `${term.termString ?? ''} Term ${term.session?.name ?? ''}`.trim() : '';
+    return [cls ? this.getClassName(cls) : '', termLabel].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '-');
+  }
+
   getClassName(item: ClassListInterface): string {
     return getClassLabel(item) || item?.name || '';
   }
 
   ngOnInit(): void {
+    this.classes$.pipe(takeUntil(this.destroy$)).subscribe(c => (this.classList = c ?? []));
+    this.schoolTermSessions$.pipe(takeUntil(this.destroy$)).subscribe(t => (this.termList = t ?? []));
     this.schoolTermSessionFacade.getSchoolTermSessionAll({
       nestedProperties: [{ name: 'session' }],
     });
@@ -107,11 +119,10 @@ export class ViewResultComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe((blob) => {
-        const fileURL = URL.createObjectURL(blob);
-        window.open(fileURL, '_blank');
+        // An Excel file in a new tab only left a blank tab and a download named after a GUID
+        downloadBlob(blob, `Broad sheet - ${this.selectionLabel()}.xlsx`);
         this.toastService.openToast('Broad sheet generated successfully', NotificationTypeEnums.SUCCESS);
         this.resultFacade.clearGeneratedBroadSheet();
-      setTimeout(() => URL.revokeObjectURL(fileURL), 5000);
       });
   }
 

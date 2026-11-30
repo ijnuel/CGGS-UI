@@ -11,8 +11,8 @@
   <!-- Page Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-      <h3 class="text-2xl font-bold" style="color: var(--app-primary)">My Fees &amp; Payments</h3>
-      <p class="text-sm text-gray-500 mt-1">View your school fees and make payments</p>
+      <h3 class="text-2xl font-bold" style="color: var(--app-primary)">{{ isFamily ? "Children's Fees &amp; Payments" : 'My Fees &amp; Payments' }}</h3>
+      <p class="text-sm text-gray-500 mt-1">{{ isFamily ? "Choose a child to see their fees and make payments" : 'View your school fees and make payments' }}</p>
     </div>
     <button mat-raised-button color="primary" (click)="openFundWalletDialog()" [disabled]="initiatingPayment">
       <mat-icon class="!mr-1">account_balance_wallet</mat-icon>
@@ -48,7 +48,8 @@
         </p>
       </div>
     </div>
-    <a routerLink="wallet-history" mat-stroked-button class="!text-xs flex-shrink-0">
+    <a routerLink="wallet-history" [queryParams]="isFamily && student ? { studentId: student.id } : {}"
+       mat-stroked-button class="!text-xs flex-shrink-0" [class.pointer-events-none]="isFamily && !student" [class.opacity-50]="isFamily && !student">
       <mat-icon class="!text-base !mr-1">history</mat-icon>
       History
     </a>
@@ -77,7 +78,8 @@
           <mat-icon class="!text-base !mr-1">request_quote</mat-icon>
           {{ downloadingStatement ? 'Generating...' : 'Statement' }}
         </button>
-        <a mat-stroked-button routerLink="receipts" [queryParams]="isFamily && student ? { studentId: student.id } : {}">
+        <a mat-stroked-button routerLink="receipts" [queryParams]="isFamily && student ? { studentId: student.id } : {}"
+           [class.pointer-events-none]="isFamily && !student" [class.opacity-50]="isFamily && !student">
           <mat-icon class="!text-base !mr-1">receipt</mat-icon>
           Receipts
         </a>
@@ -127,8 +129,8 @@
       <!-- Empty State -->
       <div *ngIf="fees.length === 0" class="flex flex-col items-center justify-center py-16 text-gray-400">
         <mat-icon class="!text-6xl !w-16 !h-16 mb-4">receipt_long</mat-icon>
-        <p class="text-lg font-medium">No fees found</p>
-        <p class="text-sm mt-1">Your fees will appear here once they have been generated</p>
+        <p class="text-lg font-medium">{{ isFamily && !student ? 'Select a child' : 'No fees found' }}</p>
+        <p class="text-sm mt-1">{{ isFamily && !student ? 'Choose a child above to see their fees' : 'Fees will appear here once they have been generated' }}</p>
       </div>
 
       <!-- Fee Cards -->
