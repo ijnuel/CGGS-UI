@@ -8,6 +8,8 @@ const ALL_AUTHENTICATED   = [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin, User
 const ADMIN_AND_ABOVE     = [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin];
 const STAFF_AND_ABOVE     = [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin, UserRolesEnum.Staff];
 const SUPERADMIN_ONLY     = [UserRolesEnum.SuperAdmin];
+// Pages about one student's own fees: the student, or their parent choosing a child
+const STUDENT_AND_FAMILY  = [UserRolesEnum.Student, UserRolesEnum.Family];
 
 const routes: Routes = [
   {
@@ -53,7 +55,7 @@ const routes: Routes = [
       // ── All authenticated (student payment) ──────────────────────────────
       {
         path: 'payment',
-        data: { roles: ALL_AUTHENTICATED },
+        data: { roles: STUDENT_AND_FAMILY },
         loadChildren: () => import('./payment/payment.module').then((m) => m.PaymentModule),
       },
 

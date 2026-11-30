@@ -11,6 +11,8 @@ import { getErrorMessageHelper } from '../../../../services/helper.service';
 import { DropdownListInterface, ClassLevelFormInterface, ClassLevelListInterface } from '../../../../types';
 import { SharedFacade } from '../../../../store/shared/shared.facade';
 import { ActivatedRoute, Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../../environments/environment';
 import { GlobalLoadingFacade } from '../../../../store/global-loading/global-loading.facade';
 
 @Component({
@@ -25,7 +27,9 @@ export class CreateUpdateClassLevelComponent implements OnInit, OnDestroy {
     dropdownLoading$: Observable<boolean>;
 
     formGroup: FormGroup<{
-        name: FormControl;
+        programmeTypeId: FormControl;
+        level: FormControl;
+        promoteAll: FormControl;
     }>;
 
     get formControl() {
@@ -33,6 +37,9 @@ export class CreateUpdateClassLevelComponent implements OnInit, OnDestroy {
     }
     today = new Date();
     isEditMode = false;
+    // The form only had a Name field, so saving lost the parent and failed
+    programmeTypeOptions: { value: string; description: string }[] = [];
+
     unsubscribe$ = new Subject<void>();
 
     constructor(
@@ -41,7 +48,8 @@ export class CreateUpdateClassLevelComponent implements OnInit, OnDestroy {
         private sharedFacade: SharedFacade,
         private route: ActivatedRoute,
         private router: Router,
-        private globalLoadingFacade: GlobalLoadingFacade
+        private globalLoadingFacade: GlobalLoadingFacade,
+        private http: HttpClient
     ) {
         this.loading$ = this.classLevelFacade.loading$;
         this.error$ = this.classLevelFacade.error$;
@@ -49,11 +57,17 @@ export class CreateUpdateClassLevelComponent implements OnInit, OnDestroy {
         this.dropdownLoading$ = this.sharedFacade.selectedLoading$;
 
         this.formGroup = this.fb.group({
-            name: ['', [Validators.required, Validators.maxLength(255)]],
+            programmeTypeId: ['', [Validators.required]],
+            level: [null as number | null, [Validators.required, Validators.min(1)]],
+            promoteAll: [false],
         });
     }
 
     ngOnInit() {
+        this.http.post<any>(`${environment.baseUrl}/ProgramType/GetAll`, {}, { withCredentials: true }).subscribe(r => {
+            const label = (x: any) => x.name;
+            this.programmeTypeOptions = (r?.entity ?? []).map((x: any) => ({ value: x.id, description: label(x) ?? '' })).sort((a: any, b: any) => a.description.localeCompare(b.description));
+        });
         const classLevelId = this.route.snapshot.params['id'];
         if (classLevelId) {
             this.isEditMode = true;
@@ -61,7 +75,9 @@ export class CreateUpdateClassLevelComponent implements OnInit, OnDestroy {
             this.classLevelById$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
                 if (data) {
                     this.formGroup.patchValue({
-                        name: data.name!
+                        programmeTypeId: (data as any).programmeTypeId,
+                        level: (data as any).level,
+                        promoteAll: (data as any).promoteAll,
                     });
                 }
             });
@@ -95,7 +111,11 @@ export class CreateUpdateClassLevelComponent implements OnInit, OnDestroy {
 
         if (!this.formGroup.valid) return;
 
-        const formData = this.formGroup.value as ClassLevelFormInterface;
+        const formData = {
+            ...this.formGroup.value,
+            // A class level is named after its programme type, as Programme Setup does
+            name: this.programmeTypeOptions.find(o => o.value === this.formGroup.value.programmeTypeId)?.description ?? '',
+        } as unknown as ClassLevelFormInterface;
         if (this.isEditMode) {
             this.classLevelFacade.updateClassLevel({
                 ...formData,

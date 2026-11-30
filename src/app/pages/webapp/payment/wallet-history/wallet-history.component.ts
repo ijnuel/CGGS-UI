@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { UserRolesEnum } from '../../../../types';
 import { AuthFacade } from '../../../../store/auth/auth.facade';
 import { StudentFacade } from '../../../../store/student/student.facade';
 import { WalletTransactionFacade } from '../../../../store/wallet-transaction/wallet-transaction.facade';
@@ -22,6 +23,7 @@ export class WalletHistoryComponent implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private authFacade: AuthFacade,
     private studentFacade: StudentFacade,
     private walletTransactionFacade: WalletTransactionFacade
@@ -47,6 +49,7 @@ export class WalletHistoryComponent implements OnInit, OnDestroy {
     ).subscribe((currentUser) => {
       // A parent opens this for one of their children (?studentId=); a student sees their own
       const studentId = this.route.snapshot.queryParamMap.get('studentId');
+      if (currentUser!.userType === UserRolesEnum.Family && !studentId) { this.router.navigate(['/app/payment']); return; }
       this.studentFacade.getStudentByProperties({
         queryProperties: [studentId ? { name: 'id', value: studentId } : { name: 'userId', value: currentUser!.userId }],
         nestedProperties: [{ name: 'studentWallet' }],
