@@ -1,3 +1,4 @@
+import { RecordDetailField } from '../../../../shared/record-details/record-details.component';
 import { Component, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,6 +12,14 @@ import { StateListInterface } from '../../../../types';
   styleUrls: ['./view-state.component.scss'],
 })
 export class ViewStateComponent implements OnInit {
+  get recordId(): string { return this.route.snapshot.params['id']; }
+  get editLink(): string { return '/app/state/edit/' + this.recordId; }
+  detailNested = [{ name: 'country' }];
+  detailFields: RecordDetailField[] = [
+    { label: 'Name', path: 'name' },
+    { label: 'Country', path: 'country.name' },
+  ];
+
   state$: Observable<StateListInterface | null>;
 
   constructor(

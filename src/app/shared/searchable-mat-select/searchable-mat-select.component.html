@@ -3,6 +3,7 @@
   <input matInput
     [formControl]="inputControl"
     [matAutocomplete]="auto"
+    [errorStateMatcher]="errorStateMatcher"
     [placeholder]="placeholder"
     [disabled]="disabled"
     (blur)="onBlur()"

@@ -92,7 +92,7 @@ export class CreateUpdateStaffComponent implements OnInit, OnDestroy {
       middleName: ['', [Validators.maxLength(255)]],
       dateOfBirth: [new Date(), [Validators.required]],
       phoneNumber: [''],
-      email: [''],
+      email: ['', [Validators.email]],
       religion: [0, [Validators.required]],
       gender: ['', [Validators.required]],
       nationalityId: ['00000000-0000-0000-0000-000000000000', [Validators.required]],

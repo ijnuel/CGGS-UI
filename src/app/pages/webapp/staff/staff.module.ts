@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -12,7 +13,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { StaffComponent } from './staff.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateStaffComponent } from './create-update-staff/create-update-staff.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewStaffComponent } from './view-staff/view-staff.component';
 
 const routes: Routes = [
@@ -53,6 +53,6 @@ const routes: Routes = [
         MatRadioModule,
         MatProgressSpinnerModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class StaffModule { }

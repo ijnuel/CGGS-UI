@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -13,7 +14,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PrincipalRemarkComponent } from './principal-remark.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdatePrincipalRemarkComponent } from './create-update-principal-remark/create-update-principal-remark.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewPrincipalRemarkComponent } from './view-principal-remark/view-principal-remark.component';
 import { PrincipalRemarkDialogComponent } from './principal-remark-dialog/principal-remark-dialog.component';
 
@@ -61,6 +61,6 @@ const routes: Routes = [
         MatDialogModule,
         MatProgressSpinnerModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class PrincipalRemarkModule { }

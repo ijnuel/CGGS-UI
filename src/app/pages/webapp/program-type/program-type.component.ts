@@ -242,8 +242,10 @@ export class ProgramTypeComponent implements OnInit {
     this.schoolTermSessionAll$.subscribe(data => {
       if (data) {
         this.schoolTermSessionAllSnapShot = [...data];
-        if (this.schoolTermSessionId === "") {
-          this.setSessionTermControls(this.schoolTermSessionAllSnapShot.find(x => x.isCurrent)?.id || this.schoolTermSessionAllSnapShot.find(x => x)?.id!);
+        const termId = this.schoolTermSessionAllSnapShot.find(x => x.isCurrent)?.id || this.schoolTermSessionAllSnapShot[0]?.id;
+        // No terms yet (new school): nothing to load subjects for
+        if (this.schoolTermSessionId === "" && termId) {
+          this.setSessionTermControls(termId);
         }
       }
     });

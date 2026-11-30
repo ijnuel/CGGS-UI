@@ -1,3 +1,4 @@
+import { RecordDetailField } from '../../../../shared/record-details/record-details.component';
 import { Component, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,6 +12,13 @@ import { TestEntityTemplateListInterface } from '../../../../types';
   styleUrls: ['./view-test-entity-template.component.scss'],
 })
 export class ViewTestEntityTemplateComponent implements OnInit {
+  get recordId(): string { return this.route.snapshot.params['id']; }
+  get editLink(): string { return '/app/test-entity-template/edit/' + this.recordId; }
+  detailNested = [];
+  detailFields: RecordDetailField[] = [
+    { label: 'Name', path: 'name' },
+  ];
+
   testEntityTemplate$: Observable<TestEntityTemplateListInterface | null>;
 
   constructor(

@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -9,7 +10,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { CompanyAnnouncementComponent } from './company-announcement.component';
 import { CreateUpdateCompanyAnnouncementComponent } from './create-update-company-announcement/create-update-company-announcement.component';
@@ -42,6 +42,6 @@ const routes: Routes = [
     MatCheckboxModule,
     MatSelectModule,
   ],
-  providers: [provideNativeDateAdapter()],
+  providers: [provideAppDateAdapter()],
 })
 export class CompanyAnnouncementModule {}

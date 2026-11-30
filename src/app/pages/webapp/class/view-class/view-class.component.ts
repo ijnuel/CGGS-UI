@@ -141,7 +141,8 @@ export class ViewClassComponent implements OnInit, OnDestroy {
     this.sessions$.pipe(takeUntil(this.destroy$)).subscribe(sessions => {
       if (sessions) {
         this.sessionList = sessions;
-        const currentSession = sessions.find(s => s.isCurrent);
+        // Fall back to the latest session so the page isn't empty when none is flagged current
+        const currentSession = sessions.find(s => s.isCurrent) ?? [...sessions].sort((a, b) => (b.sNo ?? 0) - (a.sNo ?? 0))[0];
         if (currentSession && !this.selectedSessionId) {
           this.sessionForm.patchValue({ sessionId: currentSession.id });
           this.selectedSessionId = currentSession.id;

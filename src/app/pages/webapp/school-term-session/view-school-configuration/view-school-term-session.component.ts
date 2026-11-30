@@ -1,3 +1,4 @@
+import { RecordDetailField } from '../../../../shared/record-details/record-details.component';
 import { Component, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,6 +13,18 @@ import { SchoolTermSessionListInterface } from '../../../../types';
   styleUrls: ['./view-school-term-session.component.scss'],
 })
 export class ViewSchoolTermSessionComponent implements OnInit {
+  get recordId(): string { return this.route.snapshot.params['id']; }
+  get editLink(): string { return '/app/school-term-session/edit/' + this.recordId; }
+  detailNested = [{ name: 'session' }];
+  detailFields: RecordDetailField[] = [
+    { label: 'Session', path: 'session.name' },
+    { label: 'Term', path: 'termString' },
+    { label: 'Start Date', path: 'termStartDate', type: 'date' },
+    { label: 'End Date', path: 'termEndDate', type: 'date' },
+    { label: 'Days Opened', path: 'noOfOpenedDays', type: 'number' },
+    { label: 'Current', path: 'isCurrent', type: 'boolean' },
+  ];
+
   schoolTermSession$: Observable<SchoolTermSessionListInterface | null>;
 
   constructor(

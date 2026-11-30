@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -16,7 +17,6 @@ import { CreateUpdateStudentComponent } from './create-update-student/create-upd
 import { StudentPhotoUploadDialogComponent } from './student-photo-upload-dialog.component';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { StudentBulkImportDialogComponent } from './create-update-student/student-bulk-import-dialog.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewStudentComponent } from './view-student/view-student.component';
 import { StudentFeesDialogComponent } from './view-student/student-fees-dialog.component';
 
@@ -60,6 +60,6 @@ const routes: Routes = [
         MatProgressSpinnerModule,
         MatDialogModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class StudentModule { }

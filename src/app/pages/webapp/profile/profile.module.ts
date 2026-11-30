@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -10,7 +11,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDividerModule } from '@angular/material/divider';
 import { SharedModule } from '../../../shared/shared.module';
 import { UpdateProfileComponent } from './update-profile.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 
 const routes: Routes = [
   { path: '', component: UpdateProfileComponent },
@@ -30,6 +30,6 @@ const routes: Routes = [
     MatProgressSpinnerModule,
     MatDividerModule,
   ],
-  providers: [provideNativeDateAdapter()],
+  providers: [provideAppDateAdapter()],
 })
 export class ProfileModule {}

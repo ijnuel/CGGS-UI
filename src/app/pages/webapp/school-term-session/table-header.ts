@@ -20,18 +20,18 @@ export const tableHeader: TableHeaderInterface[] = [
   },
   {
     key: 'termStartDate',
-    type: 'text',
+    type: 'date',
     name: 'Term Start Date',
     sortable: true,
-    filterable: true,
+    filterable: false,
     align: 'left',
   },
   {
     key: 'termEndDate',
-    type: 'text',
+    type: 'date',
     name: 'Term End Date',
     sortable: true,
-    filterable: true,
+    filterable: false,
     align: 'left',
   },
   {

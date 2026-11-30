@@ -21,6 +21,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ProgramSetupLevelPanelComponent } from './program-setup-level-panel/program-setup-level-panel.component';
 import { SearchableMatSelectComponent } from './searchable-mat-select/searchable-mat-select.component';
+import { RecordDetailsComponent } from './record-details/record-details.component';
 import { RoleDialogComponent } from './role-dialog/role-dialog.component';
 import { ResetPasswordDialogComponent } from './reset-password-dialog/reset-password-dialog.component';
 import { ResetPasswordButtonComponent } from './reset-password-button/reset-password-button.component';
@@ -45,6 +46,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
     ConfirmDialogComponent,
     ProgramSetupLevelPanelComponent,
     SearchableMatSelectComponent,
+    RecordDetailsComponent,
     RoleDialogComponent,
     ResetPasswordDialogComponent,
     ResetPasswordButtonComponent,
@@ -92,6 +94,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
     ProgramSetupLevelPanelComponent,
     MatCheckboxModule,
     SearchableMatSelectComponent,
+    RecordDetailsComponent,
     RoleDialogComponent,
     ResetPasswordDialogComponent,
     ResetPasswordButtonComponent,

@@ -178,7 +178,7 @@
     <div *ngIf="!obs.loading && !currentItems.length"
       class="flex flex-col items-center justify-center py-16 text-gray-400">
       <mat-icon class="icon-xl mb-3">folder_open</mat-icon>
-      <p class="text-base font-medium">No {{ currentLevelLabel }}s found</p>
+      <p class="text-base font-medium">No {{ currentLevelLabel === 'Class' ? 'classes' : (currentLevelLabel | lowercase) + 's' }} found</p>
       <p *ngIf="currentLevel !== ProgramSetupLevel.PROGRAMTYPE" class="text-sm mt-1">
         Click "Add {{ currentLevelLabel }}" to get started
       </p>

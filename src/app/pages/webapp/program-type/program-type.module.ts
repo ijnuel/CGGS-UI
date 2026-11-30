@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -14,7 +15,6 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ProgramTypeComponent } from './program-type.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateProgramTypeComponent } from './create-update-program-type/create-update-program-type.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewProgramTypeComponent } from './view-program-type/view-program-type.component';
 import { ProgramSetupFormDialogComponent } from './program-setup-form-dialog/program-setup-form-dialog.component';
 
@@ -58,6 +58,6 @@ const routes: Routes = [
         MatTooltipModule,
         MatSlideToggleModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class ProgramTypeModule { }
