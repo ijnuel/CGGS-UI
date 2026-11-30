@@ -1,10 +1,14 @@
 <div class="bg-white rounded-lg shadow-md p-6 mt-6">
   <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
     <div>
-      <h3 class="text-lg font-semibold">Fees for this session</h3>
-      <p class="text-sm text-gray-500">What each student has paid and still owes, across all terms of the selected session.</p>
+      <h3 class="text-lg font-semibold">Students and fees</h3>
+      <p class="text-sm text-gray-500">The class's students for the selected session, with what each has paid and still owes across all terms.</p>
     </div>
-    <div class="flex gap-2">
+    <div class="flex gap-2 flex-wrap">
+      <button *ngIf="!posting" mat-raised-button color="primary" (click)="addStudents.emit()">
+        <mat-icon class="mr-1">person_add</mat-icon>
+        Add Students
+      </button>
       <button *ngIf="!posting" mat-raised-button color="primary" (click)="startPosting()"
               [disabled]="!summary || summary.students.length === 0 || isActive(activeBatch)">
         <mat-icon class="mr-1">playlist_add_check</mat-icon>
@@ -176,11 +180,24 @@
       </div>
     </div>
 
+    <!-- Ticked students -->
+    <div *ngIf="!posting && picked.size > 0" class="flex items-center gap-3 flex-wrap px-3 py-2 mb-2 rounded-lg bg-indigo-50 border border-indigo-200">
+      <span class="text-sm font-medium text-indigo-800">{{ picked.size }} selected</span>
+      <button mat-stroked-button (click)="emitPicked(moveStudents)"><mat-icon>swap_horiz</mat-icon> Move to class</button>
+      <button *ngIf="hasStreams" mat-stroked-button (click)="emitPicked(changeStream)"><mat-icon>call_split</mat-icon> Change stream</button>
+      <button mat-stroked-button class="!text-red-600 !border-red-300" (click)="emitPicked(removeStudents)"><mat-icon>person_remove</mat-icon> Remove from class</button>
+      <button mat-button (click)="picked.clear()">Clear</button>
+    </div>
+
     <!-- Students -->
     <div class="overflow-x-auto border border-gray-200 rounded-lg">
       <table class="w-full text-sm">
         <thead class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
           <tr>
+            <th *ngIf="!posting" class="px-3 py-2 w-10">
+              <mat-checkbox [checked]="allShownPicked" [indeterminate]="picked.size > 0 && !allShownPicked" [disabled]="rows.length === 0"
+                            (change)="toggleAllShown()" aria-label="Select all students shown"></mat-checkbox>
+            </th>
             <th class="text-left px-3 py-2">Student</th>
             <th *ngFor="let t of summary.terms" class="text-right px-3 py-2 whitespace-nowrap">{{ termName(t.term) }}<br /><span class="normal-case font-normal">paid / pending</span></th>
             <th class="text-right px-3 py-2">Billed</th>
@@ -190,13 +207,20 @@
             <th class="text-center px-3 py-2">Status</th>
             <th *ngIf="posting" class="text-left px-3 py-2 bg-indigo-50">Amount (₦)</th>
             <th *ngIf="posting" class="text-left px-3 py-2 bg-indigo-50">Reference</th>
+            <th *ngIf="!posting" class="px-2 py-2 w-10"></th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of rows" class="border-t border-gray-100">
+          <tr *ngFor="let row of rows; trackBy: trackStudent" class="border-t border-gray-100" [class.bg-indigo-50]="picked.has(row.studentId)">
+            <td *ngIf="!posting" class="px-3 py-2">
+              <mat-checkbox [checked]="picked.has(row.studentId)" (change)="togglePicked(row.studentId)" [attr.aria-label]="'Select ' + row.fullName"></mat-checkbox>
+            </td>
             <td class="px-3 py-2">
               <p class="text-gray-800">{{ row.fullName }}</p>
-              <p class="text-xs text-gray-400">{{ row.studentNo }}</p>
+              <p class="text-xs text-gray-400">
+                {{ row.studentNo }}
+                <span *ngIf="row.streamName" class="ml-1 px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">{{ row.streamName }}</span>
+              </p>
             </td>
             <td *ngFor="let t of row.terms" class="px-3 py-2 text-right whitespace-nowrap">
               <ng-container *ngIf="t.billed > 0; else noFee">
@@ -232,9 +256,21 @@
                      [attr.aria-label]="'Reference for ' + row.fullName"
                      placeholder="Teller / receipt no" />
             </td>
+            <td *ngIf="!posting" class="px-2 py-2">
+              <button mat-icon-button [matMenuTriggerFor]="rowMenu" [attr.aria-label]="'Actions for ' + row.fullName">
+                <mat-icon class="text-gray-500">more_vert</mat-icon>
+              </button>
+              <mat-menu #rowMenu="matMenu" xPosition="before">
+                <button *ngIf="hasStreams" mat-menu-item (click)="editStream.emit(enrolment(row))"><mat-icon>call_split</mat-icon><span>Change stream</span></button>
+                <button mat-menu-item (click)="moveStudents.emit([enrolment(row)])"><mat-icon>swap_horiz</mat-icon><span>Move to class</span></button>
+                <button mat-menu-item (click)="removeStudents.emit([enrolment(row)])"><mat-icon class="!text-red-500">person_remove</mat-icon><span class="text-red-600">Remove from class</span></button>
+              </mat-menu>
+            </td>
           </tr>
           <tr *ngIf="rows.length === 0">
-            <td [attr.colspan]="7 + summary.terms.length" class="px-3 py-6 text-center text-gray-400">No students match.</td>
+            <td [attr.colspan]="9 + summary.terms.length" class="px-3 py-6 text-center text-gray-400">
+              {{ summary.students.length === 0 ? 'No students in this class for the session yet. Use Add Students.' : 'No students match.' }}
+            </td>
           </tr>
         </tbody>
       </table>

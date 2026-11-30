@@ -33,45 +33,15 @@
     </div>
   </div>
 
-  <!-- Students Table -->
-  <div *ngIf="selectedSessionId" class="bg-white rounded-lg shadow-md p-6">
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-semibold">Students in Class</h3>
-      <div class="flex gap-2">
-        <button mat-raised-button color="primary" (click)="showAddStudent()">
-          <mat-icon class="mr-1">person_add</mat-icon>
-          Add Students
-        </button>
-        <button mat-raised-button color="accent" (click)="onRefresh()" [disabled]="loading$ | async">
-          <mat-icon class="mr-1">refresh</mat-icon>
-          Refresh
-        </button>
-      </div>
-    </div>
-
-    <app-table
-      bulkDeleteEntity="StudentClass"
-      bulkDeleteLabel="students from this class"
-      [bulkActions]="enrolmentBulkActions"
-      (bulkAction)="openMove($event)"
-      [tableHeaderData]="tableHeaderData"
-      [tableData]="(studentClassListDisplayed$ | async)?.data ?? []"
-      [totalLength]="(studentClassListDisplayed$ | async)?.totalCount ?? 0"
-      [isLoading]="(loading$ | async) ?? false"
-      [showFilters]="true"
-      [showActionColumn]="true"
-      (queryChange)="onQueryChange($event)"
-      (view)="onView($event)"
-      (edit)="onEdit($event)"
-      (delete)="onDelete($event)"
-      [showViewIcon]="false"
-      [showEditIcon]="showStreamEdit"
-    ></app-table>
-  </div>
-
-  <!-- Fees paid and pending, and bulk payment posting -->
+  <!-- The class's students for the session with their fees: adding, moving, restreaming and removing
+       students, and bulk payment posting -->
   <app-class-fees *ngIf="selectedSessionId && selectedClassId" [classId]="selectedClassId" [sessionId]="selectedSessionId"
-    [className]="currentClassName" [sessionName]="selectedSessionName"></app-class-fees>
+    [className]="currentClassName" [sessionName]="selectedSessionName" [hasStreams]="showStreamEdit"
+    (addStudents)="showAddStudent()"
+    (moveStudents)="openMove({ key: 'move', rows: $event })"
+    (changeStream)="openMove({ key: 'stream', rows: $event })"
+    (editStream)="onEdit($event)"
+    (removeStudents)="removeStudents($event)"></app-class-fees>
 
   <!-- Edit Stream Modal -->
   <div *ngIf="showEditStreamDialog"
