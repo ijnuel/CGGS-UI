@@ -269,7 +269,8 @@ export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
       .filter((s) => this.canPost(s) && (this.entries.get(s.studentId)?.amount ?? 0) > 0)
       .map((s) => ({
         studentId: s.studentId,
-        amount: this.entries.get(s.studentId)!.amount!,
+        // To the kobo: the number input accepts more decimal places than money has
+        amount: Math.round(this.entries.get(s.studentId)!.amount! * 100) / 100,
         reference: this.entries.get(s.studentId)!.reference.trim() || null,
       }));
   }

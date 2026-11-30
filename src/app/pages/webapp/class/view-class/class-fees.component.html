@@ -215,8 +215,10 @@
             </td>
             <td *ngIf="posting" class="px-3 py-1 bg-indigo-50/40 min-w-[150px]">
               <ng-container *ngIf="canPost(row); else cannotPost">
-                <input class="w-full border border-gray-300 rounded px-2 py-1 text-right bg-white"
-                       [currencyMask]="{ prefix: '', thousands: ',', decimal: '.', precision: 2, align: 'right', allowNegative: false, nullable: true }"
+                <!-- A plain number input: the currency mask missed digits typed on mobile keyboards and
+                     some input methods, so the total and Post button did not update -->
+                <input type="number" inputmode="decimal" min="0" step="0.01"
+                       class="w-full border border-gray-300 rounded px-2 py-1 text-right bg-white"
                        [(ngModel)]="entry(row.studentId).amount"
                        [attr.aria-label]="'Amount for ' + row.fullName"
                        placeholder="0.00" />
