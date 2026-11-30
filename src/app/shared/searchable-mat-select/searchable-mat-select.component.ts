@@ -131,7 +131,8 @@ export class SearchableMatSelectComponent implements ControlValueAccessor, OnIni
 
   writeValue(value: any): void {
     this.value = value;
-    if (!value) {
+    // 0 is a real value (Male, Christianity, the first enum entry); only null/undefined/'' are empty
+    if (value === null || value === undefined || value === '') {
       this.inputControl.setValue(null, { emitEvent: false });
     } else {
       this.syncDisplay();

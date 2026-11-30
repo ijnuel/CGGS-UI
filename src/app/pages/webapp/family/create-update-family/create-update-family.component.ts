@@ -124,6 +124,11 @@ export class CreateUpdateFamilyComponent implements OnInit, OnDestroy {
             familyNo: data.familyNo,
             status: data.status,
           });
+          // Older records have generated addresses like name@https://school.org; only check the
+          // email if it is changed, so those records can still be saved
+          const loadedEmail = data.email;
+          this.formControl.email.setValidators(c => c.value && c.value !== loadedEmail ? Validators.email(c) : null);
+          this.formControl.email.updateValueAndValidity({ emitEvent: false });
         }
       });
     }

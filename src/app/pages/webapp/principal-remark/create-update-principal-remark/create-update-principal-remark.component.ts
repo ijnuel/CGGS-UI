@@ -12,6 +12,7 @@ import { DropdownListInterface, PrincipalRemarkFormInterface, PrincipalRemarkLis
 import { SharedFacade } from '../../../../store/shared/shared.facade';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GlobalLoadingFacade } from '../../../../store/global-loading/global-loading.facade';
+import { ProgramTypeFacade } from '../../../../store/program-type/program-type.facade';
 
 @Component({
     selector: 'app-create-update-principal-remark',
@@ -44,8 +45,10 @@ export class CreateUpdatePrincipalRemarkComponent implements OnInit, OnDestroy {
         private sharedFacade: SharedFacade,
         private route: ActivatedRoute,
         private router: Router,
-        private globalLoadingFacade: GlobalLoadingFacade
+        private globalLoadingFacade: GlobalLoadingFacade,
+        private programTypeFacade: ProgramTypeFacade
     ) {
+        this.programTypes$ = this.programTypeFacade.programTypeAll$;
         this.loading$ = this.principalRemarkFacade.loading$;
         this.error$ = this.principalRemarkFacade.error$;
         this.principalRemarkById$ = this.principalRemarkFacade.principalRemarkById$;
@@ -59,7 +62,11 @@ export class CreateUpdatePrincipalRemarkComponent implements OnInit, OnDestroy {
         });
     }
 
+    // The form asked for the programme type's id in a text box
+    programTypes$: Observable<any[] | null>;
+
     ngOnInit() {
+        this.programTypeFacade.getProgramTypeAll();
         const principalRemarkId = this.route.snapshot.params['id'];
         if (principalRemarkId) {
             this.isEditMode = true;

@@ -22,8 +22,14 @@ export interface ApplicationBulkDialogData { action: 'Approve' | 'Reject' | 'Enr
         </p>
         <mat-form-field *ngIf="data.action === 'Enroll'" class="w-full">
           <mat-label>Class</mat-label>
-          <mat-select [(ngModel)]="classId">
+          <mat-select [(ngModel)]="classId" (ngModelChange)="onClassChange()">
             <mat-option *ngFor="let c of classes" [value]="c.id">{{ label(c) }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field *ngIf="data.action === 'Enroll' && streams.length" class="w-full">
+          <mat-label>Stream</mat-label>
+          <mat-select [(ngModel)]="streamId">
+            <mat-option *ngFor="let s of streams" [value]="s.id">{{ s.name }}</mat-option>
           </mat-select>
         </mat-form-field>
       </ng-container>
@@ -37,7 +43,7 @@ export interface ApplicationBulkDialogData { action: 'Approve' | 'Reject' | 'Enr
     <mat-dialog-actions align="end">
       <button mat-button (click)="ref.close(!!results)">{{ results ? 'Done' : 'Cancel' }}</button>
       <button *ngIf="!results" mat-raised-button [color]="data.action === 'Reject' ? 'warn' : 'primary'" (click)="run()"
-              [disabled]="busy || (data.action === 'Enroll' && !classId)">
+              [disabled]="busy || (data.action === 'Enroll' && (!classId || (streams.length > 0 && !streamId)))">
         <mat-spinner *ngIf="busy" diameter="14" class="inline-block !mr-1"></mat-spinner> {{ data.action === 'Enroll' ? 'Enrol' : data.action }}
       </button>
     </mat-dialog-actions>
@@ -46,6 +52,10 @@ export interface ApplicationBulkDialogData { action: 'Approve' | 'Reject' | 'Enr
 export class ApplicationBulkDialogComponent implements OnInit {
   classes: ClassListInterface[] = [];
   classId = '';
+  // Students in a programme with streams need one (as on the student form), or stream fees don't apply
+  streamId = '';
+  streams: { id: string; name: string }[] = [];
+  private allStreams: { id: string; name: string; programTypeId: string }[] = [];
   busy = false;
   results: BulkApplicationResult[] | null = null;
   readonly label = (c: ClassListInterface): string => getClassLabel(c) || c.name || '';
@@ -63,12 +73,20 @@ export class ApplicationBulkDialogComponent implements OnInit {
     this.http.post<GenericResponseInterface<ClassListInterface[]>>(`${environment.baseUrl}/Class/GetAll`,
       { nestedProperties: [{ name: 'classLevel', innerNestedProperties: [{ name: 'programmeType' }] }] }, { withCredentials: true })
       .subscribe((res) => (this.classes = [...(res.entity ?? [])].sort((a, b) => this.label(a).localeCompare(this.label(b), undefined, { numeric: true }))));
+    this.http.post<GenericResponseInterface<any[]>>(`${environment.baseUrl}/ProgrammeTypeStream/GetAll`, {}, { withCredentials: true })
+      .subscribe((res) => (this.allStreams = res.entity ?? []));
+  }
+
+  onClassChange(): void {
+    const programTypeId = this.classes.find((c) => c.id === this.classId)?.classLevel?.programmeTypeId;
+    this.streams = this.allStreams.filter((s) => s.programTypeId === programTypeId);
+    this.streamId = this.streams.length === 1 ? this.streams[0].id : '';
   }
 
   run(): void {
     this.busy = true;
     this.http.post<GenericResponseInterface<BulkApplicationResult[]>>(`${environment.baseUrl}/Application/BulkAction`,
-      { applicationIds: this.data.applicationIds, action: this.data.action, classId: this.classId || null }, { withCredentials: true })
+      { applicationIds: this.data.applicationIds, action: this.data.action, classId: this.classId || null, streamId: this.streamId || null }, { withCredentials: true })
       .subscribe({ next: (res) => { this.busy = false; this.results = res.entity ?? []; }, error: () => (this.busy = false) });
   }
 }

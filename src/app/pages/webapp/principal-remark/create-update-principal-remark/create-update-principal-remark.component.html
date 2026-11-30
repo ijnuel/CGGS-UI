@@ -58,18 +58,9 @@
           </mat-form-field>
         </div>
         <div>
-          <mat-form-field class="form-input">
-            <mat-label>Program Type ID</mat-label>
-            <input
-              type="text"
-              autocomplete="off"
-              matInput
-              [formControl]="formControl.programTypeId"
-            />
-            <mat-error>
-              {{ getErrorMessage("programTypeId") }}
-            </mat-error>
-          </mat-form-field>
+          <app-searchable-mat-select label="Programme Type" placeholder="Select programme type"
+            [options]="(programTypes$ | async) ?? []" valueKey="id" [labelKeys]="['name']"
+            [formControl]="formControl.programTypeId" [error]="getErrorMessage('programTypeId')"></app-searchable-mat-select>
         </div>
       </div>
     </form>
