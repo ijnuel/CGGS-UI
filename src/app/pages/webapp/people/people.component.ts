@@ -5,6 +5,10 @@ import { StudentFacade } from '../../../store/student/student.facade';
 import { StaffFacade } from '../../../store/staff/staff.facade';
 import { AdministratorFacade } from '../../../store/administrator/administrator.facade';
 import { Observable, of } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
+import { GenericResponseInterface } from '../../../types';
 import { UserRolesEnum } from '../../../types/auth';
 import { CurrentUserInterface } from '../../../types';
 
@@ -24,7 +28,7 @@ interface PeopleCard {
     <div class="p-6">
       <div class="mb-6">
         <h2 class="text-2xl font-bold text-gray-800">People</h2>
-        <p class="text-sm text-gray-500 mt-1">Manage students, staff and administrators</p>
+        <p class="text-sm text-gray-500 mt-1">Manage students, families, applications, staff and administrators</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -46,8 +50,9 @@ interface PeopleCard {
 
             <!-- Card footer with count -->
             <div class="px-6 py-4 flex items-center justify-between">
-              <ng-container *ngIf="(card.count$ | async) as count; else countSkeleton">
-                <span class="text-2xl font-bold text-gray-800">{{ count }}</span>
+              <!-- A count of 0 is a real value, not still loading -->
+              <ng-container *ngIf="{ value: card.count$ | async } as c">
+                <span *ngIf="c.value !== null && c.value !== undefined; else countSkeleton" class="text-2xl font-bold text-gray-800">{{ c.value }}</span>
               </ng-container>
               <ng-template #countSkeleton>
                 <div class="h-7 w-10 bg-gray-200 rounded animate-pulse"></div>
@@ -76,6 +81,7 @@ export class PeopleComponent implements OnInit {
     private staffFacade: StaffFacade,
     private administratorFacade: AdministratorFacade,
     private router: Router,
+    private http: HttpClient,
   ) {
     this.allCards = [
       {
@@ -86,6 +92,24 @@ export class PeopleComponent implements OnInit {
         route: '/app/student',
         count$: this.studentFacade.count$,
         roles: [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin, UserRolesEnum.Staff],
+      },
+      {
+        label: 'Families',
+        description: 'Parents and guardians',
+        icon: 'family_restroom',
+        gradient: 'linear-gradient(135deg, #f59e0b, #ea580c)',
+        route: '/app/family',
+        count$: this.count('Family'),
+        roles: [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin],
+      },
+      {
+        label: 'Applications',
+        description: 'Admission applications to approve and enrol',
+        icon: 'assignment_ind',
+        gradient: 'linear-gradient(135deg, #db2777, #e11d48)',
+        route: '/app/application',
+        count$: this.count('Application'),
+        roles: [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin],
       },
       {
         label: 'Staff',
@@ -106,6 +130,12 @@ export class PeopleComponent implements OnInit {
         roles: [UserRolesEnum.SuperAdmin],
       },
     ];
+  }
+
+  // Uses the list's Count endpoint; a failure shows 0 rather than a skeleton forever
+  private count(entity: string): Observable<number | null> {
+    return this.http.get<GenericResponseInterface<number>>(`${environment.baseUrl}/${entity}/Count`, { withCredentials: true })
+      .pipe(map((r) => r.entity ?? 0), catchError(() => of(0)));
   }
 
   ngOnInit() {

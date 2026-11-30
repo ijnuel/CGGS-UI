@@ -5,7 +5,7 @@ export default [
     name: 'Update Results',
     icon: 'assets/icons/result-icon.svg',
     matIcon: 'edit_note',
-    description: 'Enter and update student assessment scores',
+    description: 'Enter scores on screen, or download an Excel template and import it',
     roles: [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin, UserRolesEnum.Staff],
     url: '/app/result/update'
   },
@@ -29,7 +29,7 @@ export default [
     name: 'Publish Results',
     icon: 'assets/icons/result-icon.svg',
     matIcon: 'publish',
-    description: "Publish or unpublish a term's results for many classes at once",
+    description: "Publish or unpublish a term's results for many classes, and download their report cards",
     roles: [UserRolesEnum.SuperAdmin, UserRolesEnum.Admin],
     url: '/app/result/publish'
   },
