@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -13,7 +14,6 @@ import { MatRadioModule } from '@angular/material/radio';
 import { CompanyComponent } from './company.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateCompanyComponent } from './create-update-company/create-update-company.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewCompanyComponent } from './view-company/view-company.component';
 
 const routes: Routes = [
@@ -55,6 +55,6 @@ const routes: Routes = [
         MatButtonModule,
         MatProgressSpinnerModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class CompanyModule { }

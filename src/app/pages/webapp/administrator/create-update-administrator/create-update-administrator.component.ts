@@ -105,6 +105,10 @@ export class CreateUpdateAdministratorComponent implements OnInit, OnDestroy {
             this.administratorFacade.administratorById$.pipe(takeUntil(this.unsubscribe$)).subscribe(administrator => {
                 if (administrator) {
                     this.formGroup.patchValue(administrator);
+                    // An administrator saved without a date of birth comes back as 0001-01-01
+                    if (administrator.dateOfBirth && new Date(administrator.dateOfBirth).getFullYear() < 1900) {
+                        this.formControl.dateOfBirth.setValue(null);
+                    }
                 }
             });
         }
@@ -137,7 +141,11 @@ export class CreateUpdateAdministratorComponent implements OnInit, OnDestroy {
 
         if (!this.formGroup.valid) return;
 
-        const formData = this.formGroup.value as AdministratorFormInterface;
+        // Leave out fields left empty: the API's date and id fields can't take null or '', and it fills
+        // in the defaults itself (creating an administrator without a date of birth failed)
+        const formData = Object.fromEntries(
+            Object.entries(this.formGroup.value).filter(([, v]) => v !== null && v !== undefined && v !== '')
+        ) as unknown as AdministratorFormInterface;
         if (this.isEditMode) {
             this.administratorFacade.updateAdministrator({
                 ...formData,

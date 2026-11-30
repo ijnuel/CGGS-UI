@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -17,7 +18,6 @@ import { ReportCardComponent } from './report-card/report-card.component';
 import { PublishResultsComponent } from './publish-results/publish-results.component';
 import { UserRolesEnum } from '../../../types/auth';
 import { SharedModule } from '../../../shared/shared.module';
-import { provideNativeDateAdapter } from '@angular/material/core';
 
 const routes: Routes = [
     {
@@ -71,6 +71,6 @@ const routes: Routes = [
         MatSelectModule,
         MatRadioModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class ResultModule { }

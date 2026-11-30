@@ -1,3 +1,4 @@
+import { AMOUNT_MASK } from '../../../../shared/currency-mask';
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -47,7 +48,7 @@ const GATEWAY_LOGOS: Record<number, string> = {
         <mat-form-field class="w-full">
           <mat-label>Amount (₦)</mat-label>
           <input matInput currencyMask
-                 [currencyMask]="{ prefix: '', thousands: ',', decimal: '.', precision: 2, align: 'left', allowNegative: false, nullable: true }"
+                 [currencyMask]="amountMask"
                  formControlName="amount" placeholder="0.00" />
           <mat-hint *ngIf="data.mode === 'fee'">Max: ₦{{ data.maxAmount | number:'1.2-2' }}</mat-hint>
           <mat-error *ngIf="form.get('amount')?.hasError('required')">Amount is required</mat-error>
@@ -101,6 +102,7 @@ const GATEWAY_LOGOS: Record<number, string> = {
   `,
 })
 export class PaymentDialogComponent implements OnInit {
+  readonly amountMask = AMOUNT_MASK;
   form: FormGroup;
 
   constructor(

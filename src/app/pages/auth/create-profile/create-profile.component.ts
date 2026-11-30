@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 import { Component } from '@angular/core';
 import {
   FormBuilder,
@@ -100,13 +101,14 @@ export class CreateProfileComponent {
   onSubmit() {
     if (!this.formGroup.valid) return;
 
-    this.familyFacade.createFamily(this.formGroup.value as FamilyFormInterface);
+    // Signed-out applicants: tell the API which school this site belongs to (it also checks the origin)
+    this.familyFacade.createFamily({ ...this.formGroup.value, schoolId: environment.companyId } as unknown as FamilyFormInterface);
 
     this.actions$.pipe(
       ofType(FamilyActions.createFamilySuccess),
       takeUntil(this.unsubscribe$)
     ).subscribe(() => {
-      this.toast.openToast('Profile created successfully!', NotificationTypeEnums.SUCCESS);
+      this.toast.openToast('Profile created. Check your email for a link to set your password, then sign in.', NotificationTypeEnums.SUCCESS);
       this.router.navigate(['/auth/login']);
     });
   }

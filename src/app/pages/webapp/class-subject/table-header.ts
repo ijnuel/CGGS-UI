@@ -39,13 +39,4 @@ export const tableHeader: TableHeaderInterface[] = [
     filterable: false,
     align: 'left',
   },
-  {
-    key: 'isActive',
-    type: 'text',
-    name: 'Active',
-    sortable: false,
-    filterable: false,
-    align: 'center',
-    format: (v: boolean) => v ? 'Yes' : 'No',
-  },
 ];

@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -11,7 +12,6 @@ import { MatRadioModule } from '@angular/material/radio';
 import { LocalGovernmentAreaComponent } from './local-government-area.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateLocalGovernmentAreaComponent } from './create-update-local-government-area/create-update-local-government-area.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewLocalGovernmentAreaComponent } from './view-local-government-area/view-local-government-area.component';
 
 const routes: Routes = [
@@ -51,6 +51,6 @@ const routes: Routes = [
         MatSelectModule,
         MatRadioModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class LocalGovernmentAreaModule { }

@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -11,7 +12,6 @@ import { MatRadioModule } from '@angular/material/radio';
 import { ClassComponent } from './class.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateClassComponent } from './create-update-class/create-update-class.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewClassComponent } from './view-class/view-class.component';
 import { ClassFeesComponent } from './view-class/class-fees.component';
 import { ClassReceiptsDialogComponent, ClassRemindersDialogComponent, ClassWaiveDialogComponent } from './view-class/class-fees-dialogs.component';
@@ -55,6 +55,6 @@ const routes: Routes = [
         MatRadioModule,
         MatProgressBarModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class ClassModule { }

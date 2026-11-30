@@ -1,3 +1,4 @@
+import { AMOUNT_MASK } from '../../../../shared/currency-mask';
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -137,7 +138,7 @@ interface PaymentFormState {
                     <mat-form-field class="col-span-1">
                       <mat-label>Amount (₦)</mat-label>
                       <input matInput currencyMask
-                             [currencyMask]="{ prefix: '', thousands: ',', decimal: '.', precision: 2, align: 'left', allowNegative: false, nullable: true }"
+                             [currencyMask]="amountMask"
                              formControlName="amount" />
                       <mat-error>Required, max ₦{{ getFeeBalance(entry.fee) | number:'1.2-2' }}</mat-error>
                     </mat-form-field>
@@ -232,7 +233,7 @@ interface PaymentFormState {
                         <mat-form-field class="col-span-1">
                           <mat-label>Amount (₦)</mat-label>
                           <input matInput currencyMask
-                               [currencyMask]="{ prefix: '', thousands: ',', decimal: '.', precision: 2, align: 'left', allowNegative: false, nullable: true }"
+                               [currencyMask]="amountMask"
                                formControlName="amount" />
                           <mat-error>Required, max ₦{{ (fl.amount - fl.settledAmount) | number:'1.2-2' }}</mat-error>
                         </mat-form-field>
@@ -287,6 +288,7 @@ interface PaymentFormState {
   `,
 })
 export class StudentFeesDialogComponent implements OnInit, OnDestroy {
+  readonly amountMask = AMOUNT_MASK;
   readonly PaymentStatusEnum = PaymentStatusEnum;
 
   feeGroups: FeeGroup[];

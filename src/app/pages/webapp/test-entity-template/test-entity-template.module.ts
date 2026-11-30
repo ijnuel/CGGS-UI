@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -11,7 +12,6 @@ import { MatRadioModule } from '@angular/material/radio';
 import { TestEntityTemplateComponent } from './test-entity-template.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateTestEntityTemplateComponent } from './create-update-test-entity-template/create-update-test-entity-template.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewTestEntityTemplateComponent } from './view-test-entity-template/view-test-entity-template.component';
 
 const routes: Routes = [
@@ -51,6 +51,6 @@ const routes: Routes = [
         MatSelectModule,
         MatRadioModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class TestEntityTemplateModule { }

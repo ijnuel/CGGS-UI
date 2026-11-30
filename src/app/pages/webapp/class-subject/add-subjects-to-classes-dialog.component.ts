@@ -52,12 +52,12 @@ interface AddedResult { classId: string; className: string; added: number; react
       </ng-container>
       <table *ngIf="results" class="w-full text-sm">
         <thead class="text-xs text-gray-500 uppercase tracking-wide bg-gray-50">
-          <tr><th class="text-left px-2 py-1">Class</th><th class="text-right px-2 py-1">Added</th><th class="text-right px-2 py-1">Switched back on</th><th class="text-right px-2 py-1">Already had</th></tr>
+          <tr><th class="text-left px-2 py-1">Class</th><th class="text-right px-2 py-1">Added</th><th class="text-right px-2 py-1">Already had</th></tr>
         </thead>
         <tbody>
           <tr *ngFor="let r of results" class="border-t border-gray-100">
             <td class="px-2 py-1">{{ r.className }}</td><td class="px-2 py-1 text-right">{{ r.added }}</td>
-            <td class="px-2 py-1 text-right">{{ r.reactivated }}</td><td class="px-2 py-1 text-right">{{ r.alreadyThere }}</td>
+            <td class="px-2 py-1 text-right">{{ r.alreadyThere }}</td>
           </tr>
         </tbody>
       </table>

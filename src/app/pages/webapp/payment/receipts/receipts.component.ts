@@ -1,5 +1,8 @@
+import { filter, take } from 'rxjs/operators';
+import { AuthFacade } from '../../../../store/auth/auth.facade';
+import { UserRolesEnum } from '../../../../types';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StudentPortalService } from '../../../../services/student-portal.service';
@@ -18,11 +21,19 @@ export class ReceiptsComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(private route: ActivatedRoute, private studentPortalService: StudentPortalService) {}
+  constructor(private route: ActivatedRoute, private router: Router, private authFacade: AuthFacade, private studentPortalService: StudentPortalService) {}
 
   ngOnInit(): void {
     // A family arrives with the child they were viewing; a student uses their own record
     this.studentId = this.route.snapshot.queryParamMap.get('studentId');
+    this.authFacade.selectedCurrentUser$.pipe(filter(u => !!u), take(1), takeUntil(this.destroy$)).subscribe(u => {
+      // A parent needs to pick a child first
+      if (u!.userType === UserRolesEnum.Family && !this.studentId) { this.router.navigate(['/app/payment']); return; }
+      this.load();
+    });
+  }
+
+  private load(): void {
     this.studentPortalService
       .getReceipts(this.studentId)
       .pipe(takeUntil(this.destroy$))

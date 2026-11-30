@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -11,7 +12,6 @@ import { MatRadioModule } from '@angular/material/radio';
 import { ClassSubjectComponent } from './class-subject.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateClassSubjectComponent } from './create-update-class-subject/create-update-class-subject.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { AddSubjectsToClassesDialogComponent } from './add-subjects-to-classes-dialog.component';
 import { SubjectTeachersComponent } from './subject-teachers.component';
 import { ViewClassSubjectComponent } from './view-class-subject/view-class-subject.component';
@@ -57,6 +57,6 @@ const routes: Routes = [
         MatSelectModule,
         MatRadioModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class ClassSubjectModule { }

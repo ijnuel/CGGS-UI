@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -11,7 +12,6 @@ import { MatRadioModule } from '@angular/material/radio';
 import { SessionComponent } from './session.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateSessionComponent } from './create-update-session/create-update-session.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewSessionComponent } from './view-session/view-session.component';
 
 const routes: Routes = [
@@ -51,6 +51,6 @@ const routes: Routes = [
         MatSelectModule,
         MatRadioModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class SessionModule { }

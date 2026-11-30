@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,6 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { AuditComponent } from './audit.component';
 
 const routes: Routes = [
@@ -35,6 +35,6 @@ const routes: Routes = [
     MatButtonModule,
     MatProgressSpinnerModule,
   ],
-  providers: [provideNativeDateAdapter()],
+  providers: [provideAppDateAdapter()],
 })
 export class AuditModule {}

@@ -1,0 +1,27 @@
+<div class="p-6">
+  <div class="flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-2">
+      <button mat-icon-button (click)="goBack()" aria-label="Back"><mat-icon>arrow_back</mat-icon></button>
+      <h3 class="text-xl font-semibold">{{ title }}</h3>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      <ng-content select="[actions]"></ng-content>
+      <button *ngIf="editLink && record" mat-raised-button color="primary" [routerLink]="editLink">
+        <mat-icon>edit</mat-icon> Edit
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="mt-6 text-gray-500">Loading…</div>
+  <div *ngIf="error" class="mt-6 text-red-600">{{ error }}</div>
+
+  <div *ngIf="record && !loading" class="mt-6 bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+    <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+      <div *ngFor="let f of fields">
+        <dt class="text-xs uppercase tracking-wide text-gray-500">{{ f.label }}</dt>
+        <dd class="mt-1 text-sm text-gray-900 break-words">{{ display(f) }}</dd>
+      </div>
+    </dl>
+    <ng-content></ng-content>
+  </div>
+</div>

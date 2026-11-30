@@ -53,8 +53,11 @@ export class ApplicationComponent implements OnDestroy {
   }
 
   onQueryChange(query: PageQueryInterface) {
-    this.lastQuery = query;
-    this.applicationFacade.getApplicationList(query);
+    this.lastQuery = {
+      ...query,
+      nestedProperties: [{ name: 'family' }, { name: 'classLevel', innerNestedProperties: [{ name: 'programmeType' }] }],
+    } as PageQueryInterface;
+    this.applicationFacade.getApplicationList(this.lastQuery);
   }
 
   readonly applicationBulkActions: TableBulkActionInterface[] = [

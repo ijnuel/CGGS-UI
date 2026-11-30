@@ -92,7 +92,7 @@ export class CreateUpdateStaffComponent implements OnInit, OnDestroy {
       middleName: ['', [Validators.maxLength(255)]],
       dateOfBirth: [new Date(), [Validators.required]],
       phoneNumber: [''],
-      email: [''],
+      email: ['', [Validators.email]],
       religion: [0, [Validators.required]],
       gender: ['', [Validators.required]],
       nationalityId: ['00000000-0000-0000-0000-000000000000', [Validators.required]],
@@ -132,6 +132,11 @@ export class CreateUpdateStaffComponent implements OnInit, OnDestroy {
             residentialCity: data.residentialCity,
             staffNo: data.staffNo,
           });
+          // Older records have generated addresses like name@https://school.org; only check the
+          // email if it is changed, so those records can still be saved
+          const loadedEmail = data.email;
+          this.formControl.email.setValidators(c => c.value && c.value !== loadedEmail ? Validators.email(c) : null);
+          this.formControl.email.updateValueAndValidity({ emitEvent: false });
         }
       });
     }

@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -11,7 +12,6 @@ import { MatRadioModule } from '@angular/material/radio';
 import { SchoolTermSessionComponent } from './school-term-session.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateSchoolTermSessionComponent } from './create-update-school-term-session/create-update-school-term-session.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewSchoolTermSessionComponent } from './view-school-configuration/view-school-term-session.component';
 import { CloneSchoolTermSessionComponent } from './clone-school-term-session/clone-school-term-session.component';
 import { MatDialogModule } from '@angular/material/dialog';
@@ -54,6 +54,6 @@ const routes: Routes = [
         MatRadioModule,
         MatDialogModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class SchoolTermSessionModule { }

@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -10,7 +11,6 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatRadioModule } from '@angular/material/radio';
 import { ProgrammeGradeRemarkComponent } from './programme-grade-remark.component';
 import { SharedModule } from '../../../shared/shared.module';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { GradeRemarkDialogComponent } from './grade-remark-dialog/grade-remark-dialog.component';
 
 const routes: Routes = [
@@ -35,6 +35,6 @@ const routes: Routes = [
     MatSelectModule,
     MatRadioModule,
   ],
-  providers: [provideNativeDateAdapter()],
+  providers: [provideAppDateAdapter()],
 })
 export class ProgrammeGradeRemarkModule {}

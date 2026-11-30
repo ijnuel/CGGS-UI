@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, forwardRef, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { ErrorStateMatcher } from '@angular/material/core';
 
 @Component({
   selector: 'app-searchable-mat-select',
@@ -37,6 +38,12 @@ export class SearchableMatSelectComponent implements ControlValueAccessor, OnIni
   @Output() selectionChange = new EventEmitter<any>();
 
   inputControl = new FormControl('');
+
+  // The inner input has no validators, so take the error state from the bound form control;
+  // otherwise required errors never showed after a submit attempt
+  errorStateMatcher: ErrorStateMatcher = {
+    isErrorState: () => !!this.formControl && this.formControl.invalid && (this.formControl.touched || this.formControl.dirty),
+  };
   filteredOptions: any[] = [];
   value: any;
 
@@ -124,7 +131,8 @@ export class SearchableMatSelectComponent implements ControlValueAccessor, OnIni
 
   writeValue(value: any): void {
     this.value = value;
-    if (!value) {
+    // 0 is a real value (Male, Christianity, the first enum entry); only null/undefined/'' are empty
+    if (value === null || value === undefined || value === '') {
       this.inputControl.setValue(null, { emitEvent: false });
     } else {
       this.syncDisplay();

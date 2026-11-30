@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject, defer } from 'rxjs';
 import { takeUntil, map, filter, first, distinctUntilChanged, withLatestFrom, startWith } from 'rxjs/operators';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ResultFacade } from '../../../../store/result/result.facade';
@@ -88,8 +88,11 @@ export class UpdateResultComponent implements OnInit, OnDestroy {
     // Initialize observables
     this.schoolTermSessions$ = this.schoolTermSessionFacade.schoolTermSessionAll$;
     const staffScope$ = this.staffAssignmentService.myScope$();
-    const termId$ = this.formControl.schoolTermSessionId.valueChanges.pipe(startWith(this.formControl.schoolTermSessionId.value));
-    const classId$ = this.formControl.classId.valueChanges.pipe(startWith(this.formControl.classId.value));
+    // defer: read the value when the template subscribes, not now. The term and class are often set in
+    // ngOnInit (from the URL, or from terms already in the store) before that, and starting from the
+    // constructor's empty value hid every class from staff
+    const termId$ = defer(() => this.formControl.schoolTermSessionId.valueChanges.pipe(startWith(this.formControl.schoolTermSessionId.value)));
+    const classId$ = defer(() => this.formControl.classId.valueChanges.pipe(startWith(this.formControl.classId.value)));
     // Staff only see their form classes and the classes they teach in the selected term.
     // Class/GetAll currently returns classLevel: null; hydrate from class-levels
     // so the dropdown labels render with "{classLevel.name} {level} {name}".

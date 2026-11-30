@@ -1,3 +1,4 @@
+import { provideAppDateAdapter } from '../../../shared/date/app-date-adapter';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -12,7 +13,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AdministratorComponent } from './administrator.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CreateUpdateAdministratorComponent } from './create-update-administrator/create-update-administrator.component';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ViewAdministratorComponent } from './view-administrator/view-administrator.component';
 
 const routes: Routes = [
@@ -53,6 +53,6 @@ const routes: Routes = [
         MatRadioModule,
         MatProgressSpinnerModule,
     ],
-    providers: [provideNativeDateAdapter()],
+    providers: [provideAppDateAdapter()],
 })
 export class AdministratorModule { }

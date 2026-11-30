@@ -11,6 +11,8 @@ import { getErrorMessageHelper } from '../../../../services/helper.service';
 import { DropdownListInterface, StateFormInterface, StateListInterface } from '../../../../types';
 import { SharedFacade } from '../../../../store/shared/shared.facade';
 import { ActivatedRoute, Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../../environments/environment';
 import { GlobalLoadingFacade } from '../../../../store/global-loading/global-loading.facade';
 
 @Component({
@@ -26,6 +28,7 @@ export class CreateUpdateStateComponent implements OnInit, OnDestroy {
 
     formGroup: FormGroup<{
         name: FormControl;
+        countryId: FormControl;
     }>;
 
     get formControl() {
@@ -33,6 +36,9 @@ export class CreateUpdateStateComponent implements OnInit, OnDestroy {
     }
     today = new Date();
     isEditMode = false;
+    // The form only had a Name field, so saving lost the parent and failed
+    countryOptions: { value: string; description: string }[] = [];
+
     unsubscribe$ = new Subject<void>();
 
     constructor(
@@ -41,7 +47,8 @@ export class CreateUpdateStateComponent implements OnInit, OnDestroy {
         private sharedFacade: SharedFacade,
         private route: ActivatedRoute,
         private router: Router,
-        private globalLoadingFacade: GlobalLoadingFacade
+        private globalLoadingFacade: GlobalLoadingFacade,
+        private http: HttpClient
     ) {
         this.loading$ = this.stateFacade.loading$;
         this.error$ = this.stateFacade.error$;
@@ -50,10 +57,15 @@ export class CreateUpdateStateComponent implements OnInit, OnDestroy {
 
         this.formGroup = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(255)]],
+            countryId: ['', [Validators.required]],
         });
     }
 
     ngOnInit() {
+        this.http.post<any>(`${environment.baseUrl}/Country/GetAll`, {}, { withCredentials: true }).subscribe(r => {
+            const label = (x: any) => x.name;
+            this.countryOptions = (r?.entity ?? []).map((x: any) => ({ value: x.id, description: label(x) ?? '' })).sort((a: any, b: any) => a.description.localeCompare(b.description));
+        });
         const stateId = this.route.snapshot.params['id'];
         if (stateId) {
             this.isEditMode = true;
@@ -61,7 +73,8 @@ export class CreateUpdateStateComponent implements OnInit, OnDestroy {
             this.stateById$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
                 if (data) {
                     this.formGroup.patchValue({
-                        name: data.name
+                        name: data.name,
+                        countryId: (data as any).countryId,
                     });
                 }
             });

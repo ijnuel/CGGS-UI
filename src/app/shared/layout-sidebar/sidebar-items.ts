@@ -50,7 +50,8 @@ export default [
   {
     name: 'Payments',
     icon: 'assets/icons/result-icon.svg',
-    roles: [UserRolesEnum.Student],
+    // Parents pay for their children from the same page (it has a child picker)
+    roles: [UserRolesEnum.Student, UserRolesEnum.Family],
     url: '/app/payment'
   },
 

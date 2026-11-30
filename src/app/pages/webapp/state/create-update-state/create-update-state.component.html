@@ -28,6 +28,11 @@
             </mat-error>
           </mat-form-field>
         </div>
+        <div>
+          <app-searchable-mat-select label="Country" placeholder="Select" [options]="countryOptions"
+            [formControl]="formControl.countryId" [error]="getErrorMessage('countryId')"></app-searchable-mat-select>
+        </div>
+
       </div>
     </form>
 

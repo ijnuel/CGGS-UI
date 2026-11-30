@@ -26,6 +26,11 @@ export class CreateUpdateCountryComponent implements OnInit, OnDestroy {
 
     formGroup: FormGroup<{
         name: FormControl;
+        iso: FormControl;
+        iso3: FormControl;
+        dial: FormControl;
+        currency: FormControl;
+        currencyName: FormControl;
     }>;
 
     get formControl() {
@@ -50,6 +55,11 @@ export class CreateUpdateCountryComponent implements OnInit, OnDestroy {
 
         this.formGroup = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(255)]],
+            iso: ['', [Validators.required, Validators.maxLength(2)]],
+            iso3: ['', [Validators.required, Validators.maxLength(3)]],
+            dial: ['', [Validators.required]],
+            currency: ['', [Validators.required]],
+            currencyName: ['', [Validators.required]],
         });
     }
 
@@ -61,7 +71,12 @@ export class CreateUpdateCountryComponent implements OnInit, OnDestroy {
             this.countryById$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
                 if (data) {
                     this.formGroup.patchValue({
-                        name: data.name!
+                        name: data.name,
+                        iso: (data as any).iso,
+                        iso3: (data as any).iso3,
+                        dial: (data as any).dial,
+                        currency: (data as any).currency,
+                        currencyName: (data as any).currencyName,
                     });
                 }
             });

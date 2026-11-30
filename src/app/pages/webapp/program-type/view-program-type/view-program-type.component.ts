@@ -1,3 +1,4 @@
+import { RecordDetailField } from '../../../../shared/record-details/record-details.component';
 import { Component, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,6 +12,16 @@ import { ProgramTypeListInterface } from '../../../../types';
   styleUrls: ['./view-program-type.component.scss'],
 })
 export class ViewProgramTypeComponent implements OnInit {
+  get recordId(): string { return this.route.snapshot.params['id']; }
+  editLink: string | null = null;
+  detailNested = [{ name: 'classLevels' }];
+  detailFields: RecordDetailField[] = [
+    { label: 'Name', path: 'name' },
+    { label: 'Level', path: 'level', type: 'number' },
+    { label: 'Average Promotion Score', path: 'averagePromotionScore', type: 'number' },
+    { label: 'Class Levels', path: 'classLevels', format: v => (v ?? []).map((c: any) => c.level).sort((a: number, b: number) => a - b).join(', ') },
+  ];
+
   programType$: Observable<ProgramTypeListInterface | null>;
 
   constructor(

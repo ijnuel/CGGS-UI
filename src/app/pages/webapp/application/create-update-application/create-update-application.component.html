@@ -1,42 +1,49 @@
-@if (
-  {
-    loading: loading$ | async,
-    dropdownLoading: dropdownLoading$ | async,
-    error: error$ | async
-  };
-  as obs
-) {
+@if ({ loading: loading$ | async, genders: genderList$ | async, religions: religionList$ | async }; as obs) {
 <div class="pl-8 pr-9 pt-6">
-  <div class="flex item-center justify-between">
-    <div class="text-xl font-bold">{{ isEditMode ? 'Edit' : 'Create' }} Application</div>
-  </div>
+  <div class="text-xl font-bold">{{ isEditMode ? 'Edit' : 'Create' }} Application</div>
 
-  <div class="mt-8">
-    <form [formGroup]="formGroup">
-      <div class="grid grid-cols-2 gap-x-4 mt-2">
-        <div>
-          <mat-form-field class="form-input">
-            <mat-label>Name</mat-label>
-            <input
-              type="text"
-              autocomplete="off"
-              matInput
-              [formControl]="formControl.name"
-            />
-            <mat-error>
-              {{ getErrorMessage("name") }}
-            </mat-error>
-          </mat-form-field>
-        </div>
-      </div>
-    </form>
-
-    <div class="actions-btn flex justify-end mt-10 gap-5 form-container mx-auto px-3">
-      <button class="cancel-btn" routerLink="/app/application">Cancel</button>
-      <button class="sec-btn" (click)="submit()" [disabled]="obs.loading">
-        {{ isEditMode ? 'Update' : 'Submit' }}
-      </button>
+  <form [formGroup]="formGroup" class="mt-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 mt-2">
+      <app-searchable-mat-select label="Family" placeholder="Select family" [options]="familyOptions"
+        [formControl]="formControl.familyId" [error]="getErrorMessage('familyId')"></app-searchable-mat-select>
+      <app-searchable-mat-select label="Class Applied For" placeholder="Select class level" [options]="classLevelOptions"
+        [formControl]="formControl.classLevelId" [error]="getErrorMessage('classLevelId')"></app-searchable-mat-select>
+      <mat-form-field class="form-input">
+        <mat-label>First Name</mat-label>
+        <input matInput autocomplete="off" [formControl]="formControl.firstName" />
+        <mat-error>{{ getErrorMessage('firstName') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field class="form-input">
+        <mat-label>Last Name</mat-label>
+        <input matInput autocomplete="off" [formControl]="formControl.lastName" />
+        <mat-error>{{ getErrorMessage('lastName') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field class="form-input">
+        <mat-label>Middle Name</mat-label>
+        <input matInput autocomplete="off" [formControl]="formControl.middleName" />
+      </mat-form-field>
+      <mat-form-field class="form-input">
+        <mat-label>Date of Birth</mat-label>
+        <input matInput [matDatepicker]="dob" [formControl]="formControl.dateOfBirth" [max]="today" />
+        <mat-datepicker-toggle matIconSuffix [for]="dob" class="small-datepicker-toggle"></mat-datepicker-toggle>
+        <mat-datepicker #dob></mat-datepicker>
+        <mat-error>{{ getErrorMessage('dateOfBirth') }}</mat-error>
+      </mat-form-field>
+      <app-searchable-mat-select label="Gender" placeholder="Select gender" [options]="obs.genders ?? []"
+        [formControl]="formControl.gender" [error]="getErrorMessage('gender')"></app-searchable-mat-select>
+      <app-searchable-mat-select label="Religion" placeholder="Select religion" [options]="obs.religions ?? []"
+        [formControl]="formControl.religion" [error]="getErrorMessage('religion')"></app-searchable-mat-select>
+      <mat-form-field class="form-input">
+        <mat-label>Phone Number (optional)</mat-label>
+        <input matInput autocomplete="off" [formControl]="formControl.phoneNumber" />
+      </mat-form-field>
     </div>
+    <p class="text-xs text-gray-500 mt-1">Address and state of origin are taken from the family's profile.</p>
+  </form>
+
+  <div class="actions-btn flex justify-end mt-10 gap-5 form-container mx-auto px-3">
+    <button class="cancel-btn" routerLink="/app/application">Cancel</button>
+    <button class="sec-btn" (click)="submit()" [disabled]="obs.loading">{{ isEditMode ? 'Update' : 'Submit' }}</button>
   </div>
 </div>
 }

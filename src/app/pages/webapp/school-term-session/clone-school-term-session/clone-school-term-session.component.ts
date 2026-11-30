@@ -38,7 +38,9 @@ export class CloneSchoolTermSessionComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.schoolTermSessionFacade.getSchoolTermSessionAll({ nestedProperties: [{ name: 'session' }] });
+    // Deferred: the load flips the store's shared loading flag, which the list behind this dialog is bound to
+    // mid change-detection (NG0100)
+    setTimeout(() => this.schoolTermSessionFacade.getSchoolTermSessionAll({ nestedProperties: [{ name: 'session' }] }));
 
     this.schoolTermSessionFacade.schoolTermSessionAll$.pipe(takeUntil(this.destroy$)).subscribe(sessions => {
       if (sessions !== null) {

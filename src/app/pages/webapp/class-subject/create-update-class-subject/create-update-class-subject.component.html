@@ -1,11 +1,4 @@
-@if (
-  {
-    loading: loading$ | async,
-    dropdownLoading: dropdownLoading$ | async,
-    error: error$ | async
-  };
-  as obs
-) {
+@if ({ loading: loading$ | async }; as obs) {
 <div class="pl-8 pr-9 pt-6">
   <div class="flex item-center justify-between">
     <div class="text-xl font-bold">{{ isEditMode ? 'Edit' : 'Create' }} Class Subject</div>
@@ -13,22 +6,19 @@
 
   <div class="mt-8">
     <form [formGroup]="formGroup">
-      <div class="grid grid-cols-2 gap-x-4 mt-2">
-        <div>
-          <mat-form-field class="form-input">
-            <mat-label>Name</mat-label>
-            <input
-              type="text"
-              autocomplete="off"
-              matInput
-              [formControl]="formControl.name"
-            />
-            <mat-error>
-              {{ getErrorMessage("name") }}
-            </mat-error>
-          </mat-form-field>
-        </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 mt-2">
+        <app-searchable-mat-select label="Term" placeholder="Select term" [options]="termOptions"
+          [formControl]="formControl.schoolTermSessionId" [error]="getErrorMessage('schoolTermSessionId')"></app-searchable-mat-select>
+        <app-searchable-mat-select label="Class" placeholder="Select class" [options]="classOptions"
+          [formControl]="formControl.classId" [error]="getErrorMessage('classId')"></app-searchable-mat-select>
+        <app-searchable-mat-select label="Subject" placeholder="Select subject" [options]="subjectOptions"
+          [formControl]="formControl.subjectId" [error]="getErrorMessage('subjectId')"></app-searchable-mat-select>
+        <app-searchable-mat-select label="Subject Teacher (optional)" placeholder="Select teacher" [options]="staffOptions"
+          [formControl]="formControl.staffId"></app-searchable-mat-select>
       </div>
+      @if (isEditMode) {
+        <p class="text-xs text-gray-500 mt-1">Term and class can't be changed here; add the subject to the other class instead.</p>
+      }
     </form>
 
     <div class="actions-btn flex justify-end mt-10 gap-5 form-container mx-auto px-3">

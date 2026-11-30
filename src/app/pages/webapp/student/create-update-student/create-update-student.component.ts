@@ -166,6 +166,8 @@ export class CreateUpdateStudentComponent implements OnInit, OnDestroy {
             studentNo: data.studentNo,
             familyId: data.familyId,
             classId: data.classId,
+            // The stream is on the enrolment; without it the required Stream field blocked every save
+            streamId: ((data as any).studentClasses ?? []).find((sc: any) => sc?.classId === data.classId)?.streamId ?? null,
           });
         }
       });

@@ -174,15 +174,15 @@ export class CreateUpdateFeeSetupComponent implements OnInit, OnDestroy {
       });
 
       this.formControl.streamId.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.formControl.feeTypeId.setValue('');
         this.recomputeFilteredTypes();
+        this.keepFeeTypeIfAvailable();
         if (this.filteredFeeTypes.length > 0) this.formControl.feeTypeId.enable();
         else this.formControl.feeTypeId.disable();
       });
 
       this.formControl.isNew.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.formControl.feeTypeId.setValue('');
         this.recomputeFilteredTypes();
+        this.keepFeeTypeIfAvailable();
         if (this.filteredFeeTypes.length > 0) this.formControl.feeTypeId.enable();
         else this.formControl.feeTypeId.disable();
       });
@@ -237,6 +237,13 @@ export class CreateUpdateFeeSetupComponent implements OnInit, OnDestroy {
       this.feeTypesLoading = false;
       if (this.filteredFeeTypes.length > 0) this.formControl.feeTypeId.enable();
     });
+  }
+
+  // Ticking "new students only" or picking a stream (both below Fee Type) used to clear the fee
+  // type already chosen; only clear it when that type is now taken
+  private keepFeeTypeIfAvailable() {
+    const selected = this.formControl.feeTypeId.value;
+    if (selected && !this.filteredFeeTypes.some(ft => ft.id === selected)) this.formControl.feeTypeId.setValue('');
   }
 
   private recomputeFilteredTypes() {
