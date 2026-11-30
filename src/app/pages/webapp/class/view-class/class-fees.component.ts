@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject, Subscription, timer } from 'rxjs';
@@ -31,6 +31,16 @@ interface PostingEntry {
 const TERM_NAMES: Record<number, string> = { 1: 'First Term', 2: 'Second Term', 3: 'Third Term' };
 const ACTIVE = [BulkPaymentStatusEnum.Queued, BulkPaymentStatusEnum.Processing];
 
+// A student's enrolment in the class, in the shape the class page's enrolment dialogs use
+export interface ClassEnrolmentRow {
+  id: string;
+  studentId: string;
+  classId: string;
+  sessionId: string;
+  streamId: string | null;
+  fullName: string;
+}
+
 // Fees paid and pending for each student of a class in a session, with bulk manual payment posting.
 @Component({
   selector: 'app-class-fees',
@@ -42,6 +52,18 @@ export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
   // Used to name the exported file
   @Input() className = '';
   @Input() sessionName = '';
+  // Whether the class's programme has streams (shows the stream actions)
+  @Input() hasStreams = false;
+
+  // Enrolment actions, handled by the class page (which then calls load())
+  @Output() addStudents = new EventEmitter<void>();
+  @Output() moveStudents = new EventEmitter<ClassEnrolmentRow[]>();
+  @Output() changeStream = new EventEmitter<ClassEnrolmentRow[]>();
+  @Output() editStream = new EventEmitter<ClassEnrolmentRow>();
+  @Output() removeStudents = new EventEmitter<ClassEnrolmentRow[]>();
+
+  // Ticked students (by student id)
+  picked = new Set<string>();
 
   readonly asUtc = asUtc;
   readonly BatchStatus = BulkPaymentStatusEnum;
@@ -115,6 +137,9 @@ export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
     this.classFeeService.getClassFeeSummary(this.classId, this.sessionId).subscribe({
       next: (summary) => {
         this.summary = summary;
+        // Drop ticks for students no longer in the class (e.g. just moved or removed)
+        const present = new Set(summary.students.map((s) => s.studentId));
+        [...this.picked].forEach((id) => { if (!present.has(id)) this.picked.delete(id); });
         this.loading = false;
         if (summary.activeBulkPaymentId && this.activeBatch?.id !== summary.activeBulkPaymentId) {
           this.watchBatch(summary.activeBulkPaymentId);
@@ -183,6 +208,30 @@ export class ClassFeesComponent implements OnInit, OnChanges, OnDestroy {
 
   get isFiltered(): boolean {
     return this.statusFilter !== 'All' || !!this.search.trim();
+  }
+
+  readonly trackStudent = (_: number, s: ClassFeeStudentInterface) => s.studentId;
+
+  enrolment(row: ClassFeeStudentInterface): ClassEnrolmentRow {
+    return { id: row.studentClassId, studentId: row.studentId, classId: this.classId, sessionId: this.sessionId, streamId: row.streamId, fullName: row.fullName };
+  }
+
+  togglePicked(studentId: string): void {
+    if (this.picked.has(studentId)) this.picked.delete(studentId); else this.picked.add(studentId);
+  }
+
+  get allShownPicked(): boolean {
+    return this.rows.length > 0 && this.rows.every((r) => this.picked.has(r.studentId));
+  }
+
+  toggleAllShown(): void {
+    if (this.allShownPicked) this.rows.forEach((r) => this.picked.delete(r.studentId));
+    else this.rows.forEach((r) => this.picked.add(r.studentId));
+  }
+
+  emitPicked(output: EventEmitter<ClassEnrolmentRow[]>): void {
+    const rows = (this.summary?.students ?? []).filter((s) => this.picked.has(s.studentId)).map((s) => this.enrolment(s));
+    if (rows.length) output.emit(rows);
   }
 
   get rows(): ClassFeeStudentInterface[] {

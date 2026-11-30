@@ -1,7 +1,8 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { ClassFeesComponent, ClassEnrolmentRow } from './class-fees.component';
 import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { map, takeUntil, first, filter } from 'rxjs/operators';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { ClassFacade } from '../../../../store/class/class.facade';
@@ -10,11 +11,9 @@ import { StudentClassFacade } from '../../../../store/student-class/student-clas
 import { StudentFacade } from '../../../../store/student/student.facade';
 import { ProgrammeTypeStreamFacade } from '../../../../store/programme-type-stream/programme-type-stream.facade';
 import {
-  SessionListInterface, StudentClassListInterface, StudentListInterface,
-  PaginatedResponseInterface, PageQueryInterface, ClassListInterface,
+  SessionListInterface, StudentListInterface, ClassListInterface,
   ProgrammeTypeStreamListInterface,
 } from '../../../../types';
-import { TableHeaderInterface, TableBulkActionInterface } from '../../../../types/table';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { ToastNotificationService, NotificationTypeEnums } from '../../../../services/toast-notification.service';
@@ -37,17 +36,12 @@ interface EnrolmentResultInterface {
 export class ViewClassComponent implements OnInit, OnDestroy {
   class$: Observable<ClassListInterface | null>;
   sessions$: Observable<SessionListInterface[] | null>;
-  studentClassList$: Observable<PaginatedResponseInterface<StudentClassListInterface[]> | null>;
-  studentClassListDisplayed$: Observable<PaginatedResponseInterface<(StudentClassListInterface & { streamName: string })[]> | null>;
   allStudents$: Observable<StudentListInterface[] | null>;
-  loading$: Observable<boolean>;
   studentClassLoading$: Observable<boolean>;
   studentsLoading$: Observable<boolean>;
 
-  tableHeaderData: TableHeaderInterface[] = [];
-
   showEditStreamDialog = false;
-  editingStudentClass: StudentClassListInterface | null = null;
+  editingStudentClass: ClassEnrolmentRow | null = null;
   editStreamForm: FormGroup<{ streamId: FormControl<string | null> }>;
 
   selectedSessionId: string = '';
@@ -62,7 +56,7 @@ export class ViewClassComponent implements OnInit, OnDestroy {
 
   // Move / change stream for ticked students
   moveMode: 'move' | 'stream' | null = null;
-  moveRows: StudentClassListInterface[] = [];
+  moveRows: ClassEnrolmentRow[] = [];
   moveClasses: ClassListInterface[] = [];
   readonly moveClassControl = new FormControl<string | null>(null);
   readonly moveStreamControl = new FormControl<string | null>(null);
@@ -76,13 +70,13 @@ export class ViewClassComponent implements OnInit, OnDestroy {
   allStreams: ProgrammeTypeStreamListInterface[] = [];
   availableStreams: ProgrammeTypeStreamListInterface[] = [];
 
-  pageQuery: PageQueryInterface = { start: 0, recordsPerPage: 10, pageIndex: 0 };
-
   sessionForm: FormGroup<{ sessionId: FormControl<string | null> }>;
   studentForm: FormGroup<{ studentId: FormControl<string | null>; streamId: FormControl<string | null> }>;
 
   getStudentLabelFn = (s: StudentListInterface): string =>
     [s.firstName, s.middleName, s.lastName].filter(Boolean).join(' ') || s.studentNo || s.id;
+
+  @ViewChild(ClassFeesComponent) private classFees?: ClassFeesComponent;
 
   private destroy$ = new Subject<void>();
 
@@ -101,9 +95,7 @@ export class ViewClassComponent implements OnInit, OnDestroy {
   ) {
     this.class$ = this.classFacade.classAll$.pipe(map(classes => classes?.[0] ?? null));
     this.sessions$ = this.sessionFacade.sessionAll$;
-    this.studentClassList$ = this.studentClassFacade.studentClassList$;
     this.allStudents$ = this.studentFacade.studentsWithoutClass$;
-    this.loading$ = this.studentClassFacade.loading$;
     this.studentClassLoading$ = this.studentClassFacade.loading$;
     this.studentsLoading$ = this.studentFacade.loading$;
 
@@ -114,19 +106,6 @@ export class ViewClassComponent implements OnInit, OnDestroy {
     });
     this.editStreamForm = this.fb.group({ streamId: [null as string | null, Validators.required] });
 
-    this.studentClassListDisplayed$ = combineLatest([
-      this.studentClassFacade.studentClassList$,
-      this.programmeTypeStreamFacade.programmeTypeStreamAll$,
-    ]).pipe(
-      map(([list, streams]) => {
-        if (!list) return null;
-        const nameMap = new Map((streams ?? []).map(s => [s.id, s.name]));
-        return {
-          ...list,
-          data: list.data.map(sc => ({ ...sc, streamName: sc.streamId ? (nameMap.get(sc.streamId) ?? '') : '' })),
-        };
-      })
-    );
   }
 
   ngOnInit() {
@@ -189,9 +168,6 @@ export class ViewClassComponent implements OnInit, OnDestroy {
     return this.sessionList.find((s) => s.id === this.selectedSessionId)?.name ?? '';
   }
 
-  // Rebuilt only when the class's streams change, so the table keeps the same buttons between checks
-  enrolmentBulkActions: TableBulkActionInterface[] = [{ key: 'move', label: 'Move to class', icon: 'swap_horiz' }];
-
   // Streams of the class the students end up in
   get moveStreams(): ProgrammeTypeStreamListInterface[] {
     const programId = this.moveMode === 'move'
@@ -208,7 +184,7 @@ export class ViewClassComponent implements OnInit, OnDestroy {
   get moveDone(): number { return this.moveResults?.filter(r => r.status === 'Moved' || r.status === 'Updated').length ?? 0; }
   get moveSkipped(): EnrolmentResultInterface[] { return this.moveResults?.filter(r => r.status === 'Skipped') ?? []; }
 
-  openMove(event: { key: string; rows: StudentClassListInterface[] }) {
+  openMove(event: { key: string; rows: ClassEnrolmentRow[] }) {
     this.moveMode = event.key === 'stream' ? 'stream' : 'move';
     this.moveRows = event.rows;
     this.moveResults = null;
@@ -272,58 +248,19 @@ export class ViewClassComponent implements OnInit, OnDestroy {
       this.studentForm.controls.streamId.setValue(null, { emitEvent: false });
     }
     this.studentForm.controls.streamId.updateValueAndValidity({ emitEvent: false });
-    this.enrolmentBulkActions = [
-      { key: 'move', label: 'Move to class', icon: 'swap_horiz' },
-      ...(this.availableStreams.length > 0 ? [{ key: 'stream', label: 'Change stream', icon: 'call_split' }] : []),
-    ];
-    this.rebuildTableHeaders();
   }
 
-  private rebuildTableHeaders() {
-    this.tableHeaderData = [
-      { name: 'Student No', key: 'studentNo', nestedKey: 'student.studentNo', sortable: true, filterable: true, type: 'text', align: 'left' },
-      { name: 'First Name', key: 'firstName', nestedKey: 'student.firstName', sortable: true, filterable: true, type: 'text', align: 'left' },
-      { name: 'Last Name', key: 'lastName', nestedKey: 'student.lastName', sortable: true, filterable: true, type: 'text', align: 'left' },
-      { name: 'Email', key: 'email', nestedKey: 'student.email', sortable: true, filterable: true, type: 'text', align: 'left' },
-      { name: 'Stream', key: 'streamName', sortable: false, filterable: false, type: 'text', align: 'left', format: (v: string) => v || '—' },
-    ];
-  }
-
+  // The students-and-fees panel reloads itself when the session changes
   onSessionChange(sessionId: string) {
     this.selectedSessionId = sessionId;
-    this.loadStudentsInClass();
   }
 
+  // After adding, moving, restreaming or removing students
   loadStudentsInClass() {
-    if (this.selectedSessionId) {
-      this.studentClassFacade.getStudentClassList({
-        ...this.pageQuery,
-        nestedProperties: [{ name: 'student' }],
-        queryProperties: [
-          { name: 'sessionId', value: this.selectedSessionId },
-          { name: 'classId', value: this.selectedClassId },
-        ]
-      });
-    }
+    this.classFees?.load();
   }
 
-  onQueryChange(query: PageQueryInterface) {
-    this.pageQuery = {
-      ...query,
-      nestedProperties: [{ name: 'student' }],
-      queryProperties: [
-        { name: 'sessionId', value: this.selectedSessionId },
-        { name: 'classId', value: this.selectedClassId },
-        ...(query.queryProperties ?? []).filter(p => p.name !== 'sessionId' && p.name !== 'classId'),
-      ],
-    };
-    this.studentClassFacade.getStudentClassList(this.pageQuery);
-  }
-
-  onRefresh() { this.loadStudentsInClass(); }
-  onView(_row: StudentClassListInterface) {}
-
-  onEdit(row: StudentClassListInterface) {
+  onEdit(row: ClassEnrolmentRow) {
     this.editingStudentClass = row;
     this.editStreamForm.patchValue({ streamId: row.streamId ?? null });
     this.showEditStreamDialog = true;
@@ -354,27 +291,27 @@ export class ViewClassComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDelete(row: StudentClassListInterface) {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      width: '400px',
+  // Removes one or more students from the class for this session
+  removeStudents(rows: ClassEnrolmentRow[]) {
+    if (!rows.length) return;
+    const n = rows.length;
+    this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
       data: {
-        title: 'Remove Student from Class',
-        message: 'Are you sure you want to remove this student from the class?',
+        title: n === 1 ? 'Remove student from class' : `Remove ${n} students from class`,
+        message: n === 1
+          ? `Remove ${rows[0].fullName} from this class for the session?`
+          : `Remove the ${n} selected students from this class for the session?`,
         confirmText: 'Remove',
         cancelText: 'Cancel',
-      }
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (result && row.id) {
-        this.studentClassFacade.deleteStudentClass(row.id);
-        this.studentClassFacade.deleteSuccess$.pipe(
-          filter(s => s === true), first(), takeUntil(this.destroy$)
-        ).subscribe(() => {
-          this.toastService.openToast('Student removed from class successfully', NotificationTypeEnums.SUCCESS);
+      },
+    }).afterClosed().subscribe(ok => {
+      if (!ok) return;
+      this.http.post<GenericResponseInterface<number>>(`${environment.baseUrl}/StudentClass/DeleteMany`, rows.map(r => r.id), { withCredentials: true })
+        .subscribe(() => {
+          this.toastService.openToast(n === 1 ? 'Student removed from the class' : `${n} students removed from the class`, NotificationTypeEnums.SUCCESS);
           this.loadStudentsInClass();
         });
-      }
     });
   }
 

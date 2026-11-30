@@ -22,6 +22,10 @@ export interface ClassFeeStudentTermInterface {
 
 export interface ClassFeeStudentInterface {
   studentId: string;
+  // The student's enrolment in the class for the session
+  studentClassId: string;
+  streamId: string | null;
+  streamName: string | null;
   studentNo: string;
   fullName: string;
   terms: ClassFeeStudentTermInterface[];
