@@ -32,6 +32,22 @@ export default [
     url: '/app/programme-grade-remark'
   },
   {
+    name: 'Class Subjects',
+    icon: 'assets/icons/admin-setup-icon.svg',
+    matIcon: 'library_add',
+    description: 'Subjects offered by each class per term; add subjects to many classes at once',
+    roles: [],
+    url: '/app/class-subject'
+  },
+  {
+    name: 'Subject Teachers',
+    icon: 'assets/icons/admin-setup-icon.svg',
+    matIcon: 'co_present',
+    description: 'Assign the teacher for every class subject in a term from one grid',
+    roles: [],
+    url: '/app/class-subject/teachers'
+  },
+  {
     name: 'Subjects',
     icon: 'assets/icons/admin-setup-icon.svg',
     matIcon: 'menu_book',
