@@ -107,6 +107,12 @@ export class DashboardComponent implements OnInit {
         roles: [UserRolesEnum.Student],
       },
       {
+        label: 'Admission Applications', count$: of(null),
+        icon: 'assignment_ind', color: 'text-green-500', bg: 'bg-green-50',
+        route: '/app/my-applications', hideCount: true,
+        roles: [UserRolesEnum.Family],
+      },
+      {
         label: "Children's Fees", count$: of(null),
         icon: 'receipt_long', color: 'text-purple-500', bg: 'bg-purple-50',
         route: '/app/payment', hideCount: true,
@@ -149,6 +155,11 @@ export class DashboardComponent implements OnInit {
         label: 'My Payments', icon: 'receipt_long', route: '/app/payment',
         description: 'View fees and make payments',
         roles: [UserRolesEnum.Student],
+      },
+      {
+        label: 'Admission Applications', icon: 'assignment_ind', route: '/app/my-applications',
+        description: 'Apply for your children and follow each application',
+        roles: [UserRolesEnum.Family],
       },
       {
         label: "Children's Fees", icon: 'receipt_long', route: '/app/payment',

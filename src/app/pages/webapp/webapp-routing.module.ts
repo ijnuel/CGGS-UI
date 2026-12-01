@@ -47,6 +47,11 @@ const routes: Routes = [
       },
 
       {
+        path: 'my-applications',
+        data: { roles: [UserRolesEnum.Family] },
+        loadChildren: () => import('./my-applications/my-applications.module').then((m) => m.MyApplicationsModule),
+      },
+      {
         path: 'my-classes',
         data: { roles: [UserRolesEnum.Staff] },
         loadChildren: () => import('./my-classes/my-classes.module').then((m) => m.MyClassesModule),

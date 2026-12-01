@@ -48,6 +48,12 @@ export default [
     url: '/app/result/my-result'
   },
   {
+    name: 'Applications',
+    icon: 'assets/icons/result-icon.svg',
+    roles: [UserRolesEnum.Family],
+    url: '/app/my-applications'
+  },
+  {
     name: 'Payments',
     icon: 'assets/icons/result-icon.svg',
     // Parents pay for their children from the same page (it has a child picker)
