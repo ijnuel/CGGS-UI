@@ -1,0 +1,70 @@
+<div class="p-6 max-w-5xl">
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+    <div>
+      <h3 class="text-2xl font-bold" style="color: var(--app-primary)">Admission Applications</h3>
+      <p class="text-sm text-gray-500 mt-1">Apply for admission for your children and follow each application.</p>
+    </div>
+    <button *ngIf="!showForm" mat-raised-button color="primary" (click)="showForm = true">
+      <mat-icon>person_add</mat-icon> Apply for a child
+    </button>
+  </div>
+
+  <!-- Apply -->
+  <div *ngIf="showForm" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-6">
+    <h4 class="font-semibold mb-1">Apply for a child</h4>
+    <p class="text-xs text-gray-500 mb-4">Your address and contact details are taken from your family profile.</p>
+    <form [formGroup]="form" class="grid grid-cols-1 md:grid-cols-2 gap-x-4">
+      <mat-form-field class="form-input">
+        <mat-label>Child's first name</mat-label>
+        <input matInput autocomplete="off" [formControl]="f.firstName" />
+        <mat-error>{{ error('firstName') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field class="form-input">
+        <mat-label>Child's last name</mat-label>
+        <input matInput autocomplete="off" [formControl]="f.lastName" />
+        <mat-error>{{ error('lastName') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field class="form-input">
+        <mat-label>Middle name (optional)</mat-label>
+        <input matInput autocomplete="off" [formControl]="f.middleName" />
+      </mat-form-field>
+      <mat-form-field class="form-input">
+        <mat-label>Date of birth</mat-label>
+        <input matInput [matDatepicker]="dob" [formControl]="f.dateOfBirth" [max]="today" placeholder="DD/MM/YYYY" />
+        <mat-datepicker-toggle matIconSuffix [for]="dob" class="small-datepicker-toggle"></mat-datepicker-toggle>
+        <mat-datepicker #dob startView="multi-year"></mat-datepicker>
+        <mat-error>{{ error('dateOfBirth') }}</mat-error>
+      </mat-form-field>
+      <app-searchable-mat-select label="Gender" placeholder="Select gender" [options]="(genderList$ | async) ?? []"
+        [formControl]="f.gender" [error]="error('gender')"></app-searchable-mat-select>
+      <app-searchable-mat-select label="Religion" placeholder="Select religion" [options]="(religionList$ | async) ?? []"
+        [formControl]="f.religion" [error]="error('religion')"></app-searchable-mat-select>
+      <app-searchable-mat-select label="Class applying for" placeholder="Select class" [options]="classLevelOptions"
+        [formControl]="f.classLevelId" [error]="error('classLevelId')"></app-searchable-mat-select>
+    </form>
+    <div class="flex justify-end gap-3 mt-4">
+      <button *ngIf="applications.length" mat-button (click)="showForm = false; form.reset()">Cancel</button>
+      <button mat-raised-button color="primary" (click)="submit()" [disabled]="saving">
+        {{ saving ? 'Submitting…' : 'Submit application' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div *ngIf="loading" class="text-gray-500 text-sm">Loading…</div>
+  <div *ngIf="!loading && applications.length" class="bg-white rounded-xl shadow-sm border border-gray-100 divide-y divide-gray-100">
+    <div *ngFor="let a of applications" class="flex flex-wrap items-center justify-between gap-3 p-4">
+      <div>
+        <p class="font-medium text-gray-900">{{ a.childName }}</p>
+        <p class="text-xs text-gray-500">{{ a.classAppliedFor }} · Applied {{ a.appliedOn | date:'d MMM y' }}</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-medium px-2 py-1 rounded-full" [ngClass]="status(a.status).css">{{ status(a.status).label }}</span>
+        <button *ngIf="a.status === 0" mat-stroked-button color="warn" (click)="withdraw(a)">Withdraw</button>
+      </div>
+    </div>
+  </div>
+  <p *ngIf="!loading && applications.length" class="text-xs text-gray-500 mt-3">
+    Once a child is admitted, their fees appear under Children's Fees.
+  </p>
+</div>
